@@ -181,18 +181,56 @@ def patient_prescriptions():
 
 # PATIENT DASHBOARD
 @app.route("/patient-dashboard")
+@app.route("/patient-dashboard")
 def patient_dashboard():
     if "patient_id" not in session:
         return redirect(url_for("patient_login"))
+
     patient = Patient.query.get_or_404(session["patient_id"])
-    
+
     if not is_profile_complete(patient):
         flash("Please complete your profile details first.", "warning")
         return redirect(url_for("complete_profile"))
 
-    return render_template("patient_dashboard.html", patient_name=session.get("patient_name", "Patient"), patient=patient)
+    next_steps = []
 
+    # Check pending appointments
+    appointments = Appointment.query.filter_by(
+        patient_id=patient.id
+    ).all()
 
+    for appointment in appointments:
+        if (appointment.status or "").lower() == "pending":
+            next_steps.append({
+                "title": "Appointment awaiting confirmation",
+                "details": (
+                    f"Your appointment with {appointment.doctor_name} "
+                    "is awaiting confirmation."
+                ),
+                "link": "/appointment"
+            })
+
+    # Check pending laboratory tests
+    lab_tests = LabTest.query.filter_by(
+        patient_name=patient.full_name
+    ).all()
+
+    for lab_test in lab_tests:
+        if (lab_test.status or "").lower() == "pending":
+            next_steps.append({
+                "title": "Lab test pending",
+                "details": (
+                    f"Your {lab_test.test_name} test is still pending."
+                ),
+                "link": "/patient-lab-reports"
+            })
+
+    return render_template(
+        "patient_dashboard.html",
+        patient_name=session.get("patient_name", "Patient"),
+        patient=patient,
+        next_steps=next_steps
+    )
 
 # ============================================================
 # PATIENT AMBULANCE BOOKING

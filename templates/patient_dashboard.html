@@ -1,1733 +1,566 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-
 <title>Patient Dashboard | CareOrbit</title>
 
-
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
-
-
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-
-
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-
-
 <style>
-
-
-*{
-
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Poppins',sans-serif;
-
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
 }
 
-
-
-body{
-
-background:#eef5ff;
-
+body {
+    background: #eef5ff;
 }
 
-
-
-.navbar{
-
-background:linear-gradient(90deg,#0d6efd,#2d8cff);
-
-padding:14px 0;
-
-box-shadow:0 8px 20px rgba(0,0,0,.12);
-
+.navbar {
+    background: linear-gradient(90deg, #0d6efd, #2d8cff);
+    padding: 14px 0;
+    box-shadow: 0 8px 20px rgba(0,0,0,.12);
 }
 
-
-
-.navbar-brand{
-
-font-size:28px;
-
-font-weight:700;
-
+.navbar-brand {
+    font-size: 28px;
+    font-weight: 700;
 }
 
-
-
-.logout-btn{
-
-border-radius:40px;
-
-padding:10px 24px;
-
-font-weight:600;
-
+.logout-btn {
+    border-radius: 40px;
+    padding: 10px 24px;
+    font-weight: 600;
 }
 
-
-
-.hero{
-
-margin-top:35px;
-
-background:linear-gradient(135deg,#0d6efd,#4b9bff);
-
-color:white;
-
-padding:45px;
-
-border-radius:22px;
-
-box-shadow:0 20px 40px rgba(13,110,253,.25);
-
+.hero {
+    margin-top: 35px;
+    background: linear-gradient(135deg, #0d6efd, #4b9bff);
+    color: white;
+    padding: 45px;
+    border-radius: 22px;
+    box-shadow: 0 20px 40px rgba(13,110,253,.25);
 }
 
-
-
-.hero h2{
-
-font-weight:700;
-
-margin-bottom:10px;
-
+.hero h2 {
+    font-weight: 700;
+    margin-bottom: 10px;
 }
 
-
-
-.hero p{
-
-font-size:17px;
-
-opacity:.95;
-
+.hero p {
+    font-size: 17px;
+    opacity: .95;
 }
 
-
-
-.profile-card{
-
-margin-top:30px;
-
-background:white;
-
-border-radius:20px;
-
-padding:30px;
-
-box-shadow:0 10px 25px rgba(0,0,0,.08);
-
+.profile-card {
+    margin-top: 30px;
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
 }
 
-
-
-.profile-title{
-
-color:#0d6efd;
-
-font-weight:700;
-
-margin-bottom:20px;
-
+.profile-title {
+    color: #0d6efd;
+    font-weight: 700;
+    margin-bottom: 20px;
 }
 
-
-
-.profile-item{
-
-margin-bottom:12px;
-
-color:#555;
-
+.profile-item {
+    margin-bottom: 12px;
+    color: #555;
 }
 
-
-
-.profile-item strong{
-
-color:#222;
-
+.profile-item strong {
+    color: #222;
 }
 
-
-
-.stats{
-
-margin-top:35px;
-
+.stats {
+    margin-top: 35px;
 }
 
-
-
-.stat-card{
-
-background:white;
-
-border-radius:18px;
-
-padding:28px;
-
-text-align:center;
-
-box-shadow:0 10px 25px rgba(0,0,0,.08);
-
-height:100%;
-
-transition:.3s;
-
+.stat-card {
+    background: white;
+    border-radius: 18px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    height: 100%;
+    transition: .3s;
 }
 
-
-
-.stat-card:hover{
-
-transform:translateY(-8px);
-
+.stat-card:hover {
+    transform: translateY(-8px);
 }
 
-
-
-.stat-icon{
-
-width:65px;
-
-height:65px;
-
-border-radius:50%;
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-margin:auto;
-
-margin-bottom:18px;
-
-font-size:28px;
-
-color:white;
-
+.stat-icon {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: auto;
+    margin-bottom: 18px;
+    font-size: 28px;
+    color: white;
 }
 
-
-
-.icon-blue{
-
-background:#0d6efd;
-
+.icon-blue {
+    background: #0d6efd;
 }
 
-
-
-.icon-green{
-
-background:#198754;
-
+.icon-green {
+    background: #198754;
 }
 
-
-
-.icon-red{
-
-background:#dc3545;
-
+.icon-red {
+    background: #dc3545;
 }
 
-
-
-.stat-card h3{
-
-font-weight:700;
-
-font-size:34px;
-
-margin-bottom:8px;
-
+.stat-card h3 {
+    font-weight: 700;
+    font-size: 34px;
+    margin-bottom: 8px;
 }
 
-
-
-.stat-card p{
-
-color:#6c757d;
-
-margin:0;
-
+.stat-card p {
+    color: #6c757d;
+    margin: 0;
 }
 
-
-
-.section-title{
-
-margin-top:55px;
-
-margin-bottom:25px;
-
-font-weight:700;
-
-color:#0d6efd;
-
+/* SECTION TITLES */
+.section-title {
+    margin-top: 55px;
+    margin-bottom: 25px;
+    font-weight: 700;
+    color: #0d6efd;
 }
 
-
-
-.feature-card{
-
-background:white;
-
-border-radius:20px;
-
-padding:28px;
-
-text-align:center;
-
-box-shadow:0 10px 25px rgba(0,0,0,.08);
-
-transition:.3s;
-
-height:100%;
-
+/* QUICK ACCESS CARDS */
+.feature-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
+    transition: .3s;
+    height: 100%;
 }
 
-
-
-.feature-card:hover{
-
-transform:translateY(-10px);
-
-box-shadow:0 18px 35px rgba(13,110,253,.18);
-
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 18px 35px rgba(13,110,253,.18);
 }
 
-
-
-.feature-icon{
-
-width:70px;
-
-height:70px;
-
-margin:auto;
-
-margin-bottom:20px;
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-border-radius:50%;
-
-background:#e9f3ff;
-
-color:#0d6efd;
-
-font-size:30px;
-
+.feature-icon {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: #e9f3ff;
+    color: #0d6efd;
+    font-size: 30px;
 }
 
-
-
-.feature-card h5{
-
-font-weight:700;
-
+.feature-card h5 {
+    font-weight: 700;
+    margin-bottom: 12px;
 }
 
-
-
-.feature-card p{
-
-color:#6c757d;
-
-min-height:52px;
-
+.feature-card p {
+    color: #6c757d;
+    min-height: 52px;
 }
 
-
-
-.feature-card .btn{
-
-border-radius:30px;
-
-padding:10px 24px;
-
-font-weight:600;
-
+.feature-card .btn {
+    border-radius: 30px;
+    padding: 10px 24px;
+    font-weight: 600;
 }
 
-.activity{
-
-margin-top:60px;
-
-margin-bottom:40px;
-
-background:white;
-
-border-radius:20px;
-
-padding:30px;
-
-box-shadow:0 10px 25px rgba(0,0,0,.08);
-
+/* RECENT ACTIVITY */
+.activity {
+    margin-top: 60px;
+    margin-bottom: 40px;
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.08);
 }
 
-
-
-.footer{
-
-text-align:center;
-
-padding:25px;
-
-color:#6c757d;
-
+.activity h3 {
+    color: #0d6efd;
+    font-weight: 700;
+    margin-bottom: 20px;
 }
 
+/* NEXT STEPS CHECKLIST */
+.card {
+    transition: box-shadow .3s ease;
+}
 
+.card:hover {
+    box-shadow: 0 12px 28px rgba(0,0,0,.09);
+}
+
+.card .btn {
+    border-radius: 25px;
+}
+
+/* FOOTER */
+.footer {
+    text-align: center;
+    padding: 25px;
+    color: #6c757d;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .hero {
+        padding: 28px;
+    }
+
+    .hero h2 {
+        font-size: 24px;
+    }
+
+    .profile-card,
+    .activity {
+        padding: 20px;
+    }
+
+    .feature-card {
+        padding: 22px;
+    }
+
+    .stat-card {
+        padding: 22px;
+    }
+}
 </style>
-
-
 </head>
-
-
-
 <body>
 
-
-
 <nav class="navbar navbar-expand-lg navbar-dark">
-
-
-<div class="container">
-
-
-<a class="navbar-brand" href="{{ url_for('home') }}">
-
-ðŸ©º CareOrbit
-
-</a>
-
-
-
-<a href="/logout" class="btn btn-light logout-btn">
-
-Logout
-
-</a>
-
-
-</div>
-
-
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('home') }}">
+            &#x1F691; CareOrbit
+        </a>
+        <a href="/logout" class="btn btn-light logout-btn">
+            Logout
+        </a>
+    </div>
 </nav>
 
-
-
-
-
 <div class="container">
 
-
-
-
-
-<div class="hero">
-
-
-<h2>
-
-Welcome Back, {{ patient_name }} ðŸ‘‹
-
-</h2>
-
-
-<p>
-
-Manage your health records, analyze symptoms using AI, book appointments, and access medical services from one secure dashboard.
-
-</p>
-
-
-</div>
-
-
-
-
-
-<div class="profile-card">
-
-
-<h4 class="profile-title">
-
-<i class="bi bi-person-circle"></i>
-
-Patient Profile
-
-</h4>
-
-
-
-<div class="row">
-
-
-
-<div class="col-md-6">
-
-
-<p class="profile-item">
-
-<strong>Name:</strong>
-
-{{ patient.full_name }}
-
-</p>
-
-
-
-<p class="profile-item">
-
-<strong>Patient ID:</strong>
-
-CO{{ patient.id }}
-
-</p>
-
-
-
-<p class="profile-item">
-
-<strong>Email:</strong>
-
-{{ patient.email }}
-
-</p>
-
-
-
-</div>
-
-
-
-
-
-<div class="col-md-6">
-
-
-<p class="profile-item">
-
-<strong>Age:</strong>
-
-{{ patient.age }}
-
-</p>
-
-
-
-<p class="profile-item">
-
-<strong>Gender:</strong>
-
-{{ patient.gender }}
-
-</p>
-
-
-
-<p class="profile-item">
-
-<strong>Blood Group:</strong>
-
-{{ patient.blood_group if patient.blood_group else "Not Added" }}
-
-</p>
-
-
-
-</div>
-
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-<div class="row stats g-4">
-
-
-
-<div class="col-md-4">
-
-
-<div class="stat-card">
-
-
-<div class="stat-icon icon-blue">
-
-
-<i class="bi bi-cpu-fill"></i>
-
-
-</div>
-
-
-
-<h3>
-
-0
-
-</h3>
-
-
-<p>
-
-AI Health Analyses
-
-</p>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-<div class="col-md-4">
-
-
-<div class="stat-card">
-
-
-<div class="stat-icon icon-green">
-
-
-<i class="bi bi-calendar2-check-fill"></i>
-
-
-</div>
-
-
-
-<h3>
-
-0
-
-</h3>
-
-
-<p>
-
-Appointments
-
-</p>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-
-<div class="col-md-4">
-
-
-<div class="stat-card">
-
-
-<div class="stat-icon icon-red">
-
-
-<i class="bi bi-file-earmark-medical-fill"></i>
-
-
-</div>
-
-
-
-<h3>
-
-0
-
-</h3>
-
-
-<p>
-
-Medical Reports
-
-</p>
-
-
-</div>
-
-
-</div>
-
-
-
-</div>
-
-
-
-
-
-
-
-<h3 class="section-title">
-
-Quick Access
-
-</h3>
-
-
-
-
-
-<div class="row g-4">
-
-
-
-<div class="col-md-6 col-lg-4">
-
-    <div class="feature-card">
-
-        <div class="feature-icon">
-            <i class="bi bi-bell-fill"></i>
+    <!-- WELCOME SECTION -->
+    <div class="hero">
+        <h2>Welcome Back, {{ patient_name }} &#x1F44B;</h2>
+        <p>
+            Manage your health records, analyze symptoms using AI,
+            book appointments, and access medical services from one
+            secure dashboard.
+        </p>
+    </div>
+
+    <!-- WHAT SHOULD I DO NEXT -->
+    <section class="mt-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-primary-subtle text-primary rounded-circle p-3">
+                        <i class="bi bi-list-check fs-4"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-1">What Should I Do Next?</h4>
+                        <p class="text-muted mb-0">
+                            Your appointment and laboratory task checklist
+                        </p>
+                    </div>
+                </div>
+
+                {% if next_steps is defined and next_steps %}
+                    <div class="row g-3">
+                        {% for step in next_steps %}
+                            <div class="col-md-6">
+                                <div class="border rounded-3 p-3 h-100">
+                                    <h6 class="fw-bold">{{ step.title }}</h6>
+                                    <p class="text-muted mb-3">
+                                        {{ step.details }}
+                                    </p>
+                                    <a href="{{ step.link }}"
+                                       class="btn btn-outline-primary btn-sm">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-light border mb-0">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        No pending tasks are available right now.
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </section>
+
+    <!-- PATIENT PROFILE -->
+    <div class="profile-card">
+        <h4 class="profile-title">
+            <i class="bi bi-person-circle"></i>
+            Patient Profile
+        </h4>
+
+        <div class="row">
+            <div class="col-md-6">
+                <p class="profile-item">
+                    <strong>Name:</strong> {{ patient.full_name }}
+                </p>
+                <p class="profile-item">
+                    <strong>Patient ID:</strong> CO{{ patient.id }}
+                </p>
+                <p class="profile-item">
+                    <strong>Email:</strong> {{ patient.email }}
+                </p>
+            </div>
+
+            <div class="col-md-6">
+                <p class="profile-item">
+                    <strong>Age:</strong> {{ patient.age }}
+                </p>
+                <p class="profile-item">
+                    <strong>Gender:</strong> {{ patient.gender }}
+                </p>
+                <p class="profile-item">
+                    <strong>Blood Group:</strong>
+                    {{ patient.blood_group if patient.blood_group else "Not Added" }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD STATISTICS -->
+    <div class="row stats g-4">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <h3>0</h3>
+                <p>AI Health Analyses</p>
+            </div>
         </div>
 
-        <h5>Notifications</h5>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+                <h3>0</h3>
+                <p>Appointments</p>
+            </div>
+        </div>
 
-        <p>
-            View your latest laboratory updates and hospital notifications.
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-red">
+                    <i class="bi bi-file-medical-fill"></i>
+                </div>
+                <h3>0</h3>
+                <p>Medical Reports</p>
+            </div>
+        </div>
+
+    </div>
+        <!-- QUICK ACCESS -->
+    <h3 class="section-title mt-5 mb-4">Quick Access</h3>
+
+    <div class="row g-4">
+
+        <!-- Notifications -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+                <h5>Notifications</h5>
+                <p>View your latest laboratory updates and hospital notifications.</p>
+                <a href="{{ url_for('patient_notifications') }}" class="btn btn-warning">View</a>
+            </div>
+        </div>
+
+        <!-- Prescriptions -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-capsule"></i>
+                </div>
+                <h5>My Prescriptions</h5>
+                <p>View active prescriptions, medication dosages, and doctor instructions.</p>
+                <a href="{{ url_for('patient_prescriptions') }}" class="btn btn-primary">View</a>
+            </div>
+        </div>
+
+        <!-- AI Symptom Analysis -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-cpu-fill"></i>
+                </div>
+                <h5>AI Symptom Analysis</h5>
+                <p>Describe symptoms and receive an AI-assisted preliminary health assessment.</p>
+                <a href="/symptom-analysis" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+
+        <!-- Upload Medical Image -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-camera-fill"></i>
+                </div>
+                <h5>Upload Medical Image</h5>
+                <p>Upload medical images for AI-assisted analysis.</p>
+                <a href="/symptom-analysis" class="btn btn-primary">Upload</a>
+            </div>
+        </div>
+
+        <!-- AI Results -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-file-earmark-medical-fill"></i>
+                </div>
+                <h5>AI Results</h5>
+                <p>View your previous AI health analysis results and recommendations.</p>
+                <a href="/patient-results" class="btn btn-primary">View</a>
+            </div>
+        </div>
+
+        <!-- Appointments -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-calendar2-check-fill"></i>
+                </div>
+                <h5>Appointments</h5>
+                <p>Book appointments and manage upcoming doctor visits.</p>
+                <a href="/appointment" class="btn btn-success">Open</a>
+            </div>
+        </div>
+
+        <!-- Medical Reports -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-file-medical-fill"></i>
+                </div>
+                <h5>Medical Reports</h5>
+                <p>Access your prescriptions, reports, and medical history.</p>
+                <a href="{{ url_for('patient_lab_reports') }}" class="btn btn-success">View</a>
+            </div>
+        </div>
+
+        <!-- Health Recommendations -->
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <h5>Health Recommendations</h5>
+                <p>Receive AI-powered health tips and wellness suggestions.</p>
+                <a href="/health-recommendations" class="btn btn-success">Open</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECENT ACTIVITY -->
+    <div class="activity mt-5">
+        <h3>Recent Activity</h3>
+        <p class="text-muted">
+            Your recent AI analyses, appointments, and reports will appear here.
         </p>
 
-        <a href="{{ url_for('patient_notifications') }}" class="btn btn-warning">
-            View
-        </a>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Date</th>
+                        <th>Activity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>--</td>
+                        <td>AI Symptom Analysis</td>
+                        <td><span class="badge bg-secondary">No Records</span></td>
+                    </tr>
+                    <tr>
+                        <td>--</td>
+                        <td>Appointment</td>
+                        <td><span class="badge bg-warning text-dark">Pending</span></td>
+                    </tr>
+                    <tr>
+                        <td>--</td>
+                        <td>Medical Report</td>
+                        <td><span class="badge bg-info">Awaiting Upload</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- HEALTH INFORMATION -->
+    <div class="row mt-5 g-4">
+
+        <div class="col-lg-6">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-lightbulb-fill"></i>
+                </div>
+                <h5>Daily Health Tip</h5>
+                <p>Stay hydrated, maintain a balanced diet, sleep properly, and follow healthy habits.</p>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h5>Your Data is Secure</h5>
+                <p>CareOrbit protects your medical information using secure authentication and controlled access.</p>
+            </div>
+        </div>
 
     </div>
 
-</div>
-
-
-
-
-
-<div class="col-md-6 col-lg-4">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-capsule"></i>
-
+    <!-- FOOTER -->
+    <div class="footer mt-5">
+        <hr>
+        <p class="text-center">
+            &copy; 2026 <strong>CareOrbit</strong> &bull;
+            Smart Healthcare Management System
+        </p>
+    </div>
 
 </div>
-
-
-
-<h5>
-
-My Prescriptions
-
-</h5>
-
-
-
-<p>
-
-View active prescriptions, medication dosages, and doctor instructions.
-
-</p>
-
-
-
-<a href="{{ url_for('patient_prescriptions') }}" class="btn btn-primary">
-
-View
-
-</a>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-<div class="col-md-6 col-lg-4">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-cpu-fill"></i>
-
-
-</div>
-
-
-
-<h5>
-
-AI Symptom Analysis
-
-</h5>
-
-
-
-<p>
-
-Describe symptoms and receive an AI-assisted preliminary health assessment.
-
-</p>
-
-
-
-<a href="/symptom-analysis" class="btn btn-primary">
-
-Open
-
-</a>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-<div class="col-md-6 col-lg-4">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-camera-fill"></i>
-
-
-</div>
-
-
-
-<h5>
-
-Upload Medical Image
-
-</h5>
-
-
-
-<p>
-
-Upload medical images for AI-assisted analysis.
-
-</p>
-
-
-
-<a href="/symptom-analysis" class="btn btn-primary">
-
-Upload
-
-</a>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-<div class="col-md-6 col-lg-4">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-file-earmark-medical-fill"></i>
-
-
-</div>
-
-
-
-<h5>
-
-AI Results
-
-</h5>
-
-
-
-<p>
-
-View your previous AI health analysis results and recommendations.
-
-</p>
-
-
-
-<a href="/patient-results" class="btn btn-primary">
-
-View
-
-</a>
-
-
-</div>
-
-
-</div>
-
-<div class="col-md-6 col-lg-4">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-calendar2-check-fill"></i>
-
-
-</div>
-
-
-
-<h5>
-
-Appointments
-
-</h5>
-
-
-
-<p>
-
-Book appointments and manage upcoming doctor visits.
-
-</p>
-
-
-
-<a href="/appointment" class="btn btn-success">
-
-Open
-
-</a>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-<div class="col-md-6 col-lg-4">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-file-medical-fill"></i>
-
-
-</div>
-
-
-
-<h5>
-
-Medical Reports
-
-</h5>
-
-
-
-<p>
-
-Access your prescriptions, reports, and medical history.
-
-</p>
-
-
-
-<a href="{{ url_for('patient_lab_reports') }}" class="btn btn-success">
-
-View
-
-</a>
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-<div class="col-md-6 col-lg-4">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-heart-pulse-fill"></i>
-
-
-</div>
-
-
-
-<h5>
-
-Health Recommendations
-
-</h5>
-
-
-
-<p>
-
-Receive AI-powered health tips and wellness suggestions.
-
-</p>
-
-
-
-<a href="/health-recommendations" class="btn btn-success">
-
-Open
-
-</a>
-
-
-</div>
-
-
-</div>
-
-
-
-</div>
-
-
-
-
-
-
-
-
-<div class="activity">
-
-
-<h3>
-
-Recent Activity
-
-</h3>
-
-
-
-<p class="text-muted">
-
-Your recent AI analyses, appointments, and reports will appear here.
-
-</p>
-
-
-
-
-
-<table class="table table-hover align-middle">
-
-
-<thead class="table-primary">
-
-
-<tr>
-
-<th>
-
-Date
-
-</th>
-
-
-<th>
-
-Activity
-
-</th>
-
-
-<th>
-
-Status
-
-</th>
-
-
-</tr>
-
-
-</thead>
-
-
-
-
-<tbody>
-
-
-
-<tr>
-
-
-<td>
-
---
-
-</td>
-
-
-<td>
-
-AI Symptom Analysis
-
-</td>
-
-
-<td>
-
-<span class="badge bg-secondary">
-
-No Records
-
-</span>
-
-</td>
-
-
-</tr>
-
-
-
-
-
-<tr>
-
-
-<td>
-
---
-
-</td>
-
-
-<td>
-
-Appointment
-
-</td>
-
-
-<td>
-
-<span class="badge bg-warning text-dark">
-
-Pending
-
-</span>
-
-</td>
-
-
-</tr>
-
-
-
-
-
-<tr>
-
-
-<td>
-
---
-
-</td>
-
-
-<td>
-
-Medical Report
-
-</td>
-
-
-<td>
-
-<span class="badge bg-info">
-
-Awaiting Upload
-
-</span>
-
-</td>
-
-
-</tr>
-
-
-
-</tbody>
-
-
-</table>
-
-
-
-</div>
-
-
-
-
-
-
-
-<div class="row mt-5 g-4">
-
-
-
-<div class="col-lg-6">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-lightbulb-fill"></i>
-
-
-</div>
-
-
-
-<h5>
-
-Daily Health Tip
-
-</h5>
-
-
-
-<p>
-
-Stay hydrated, maintain a balanced diet, sleep properly, and follow healthy habits.
-
-</p>
-
-
-
-</div>
-
-
-</div>
-
-
-
-
-
-
-<div class="col-lg-6">
-
-
-<div class="feature-card">
-
-
-<div class="feature-icon">
-
-
-<i class="bi bi-shield-check"></i>
-
-
-</div>
-
-
-
-<h5>
-
-Your Data is Secure
-
-</h5>
-
-
-
-<p>
-
-CareOrbit protects your medical information using secure authentication and controlled access.
-
-</p>
-
-
-
-</div>
-
-
-</div>
-
-
-
-</div>
-
-
-
-
-
-
-
-<div class="footer">
-
-
-<hr>
-
-
-
-<p>
-
-Â© 2026 <strong>CareOrbit</strong> â€¢ Smart Healthcare Management System
-
-</p>
-
-
-
-</div>
-
-
-
-
-
-</div>
-
-
-
-
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
-
-
-
-
-<!-- ============================================================
-     CAREORBIT AMBULANCE BOOKING
-     ============================================================ -->
-<section class="container-fluid mt-4 mb-4">
-    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
-        <div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-                <div>
-                    <span class="badge bg-danger-subtle text-danger mb-2">
-                        <i class="fa-solid fa-truck-medical me-1"></i> Emergency Service
-                    </span>
-                    <h4 class="fw-bold mb-1">Ambulance Service</h4>
-                    <p class="text-muted mb-0">
-                        Book an available ambulance for emergency transportation.
-                    </p>
-                </div>
-                <div class="fs-1 text-danger">
-                    <i class="fa-solid fa-truck-medical"></i>
-                </div>
-            </div>
-
-            {% if ambulance_bookings %}
-                {% set latest_booking = ambulance_bookings[0] %}
-
-                <div class="alert
-                    {% if latest_booking.status == 'On Mission' %}
-                        alert-danger
-                    {% elif latest_booking.status == 'Accepted' %}
-                        alert-success
-                    {% else %}
-                        alert-warning
-                    {% endif %}
-                    rounded-3">
-
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <div>
-                            <strong>
-                                <i class="fa-solid fa-circle-info me-1"></i>
-                                Current Ambulance Booking
-                            </strong>
-                            <div class="small mt-1">
-                                Emergency:
-                                {{ latest_booking.emergency_category }}
-                            </div>
-                            <div class="small">
-                                Pickup:
-                                {{ latest_booking.pickup_location }}
-                            </div>
-                            {% if latest_booking.destination %}
-                            <div class="small">
-                                Destination:
-                                {{ latest_booking.destination }}
-                            </div>
-                            {% endif %}
-                        </div>
-
-                        <span class="badge
-                            {% if latest_booking.status == 'On Mission' %}
-                                bg-danger
-                            {% elif latest_booking.status == 'Accepted' %}
-                                bg-success
-                            {% else %}
-                                bg-warning text-dark
-                            {% endif %}
-                            px-3 py-2">
-                            {{ latest_booking.status }}
-                        </span>
-                    </div>
-                </div>
-            {% endif %}
-
-            <form method="POST" action="{{ url_for('book_ambulance') }}">
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">
-                            Emergency Category
-                        </label>
-                        <select name="emergency_category" class="form-select" required>
-                            <option value="">Select emergency type</option>
-                            <option>Cardiac / Respiratory Emergency</option>
-                            <option>Major Trauma / Accident</option>
-                            <option>Stroke / Neurological Emergency</option>
-                            <option>Pregnancy / Maternity Emergency</option>
-                            <option>Other Emergency</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">
-                            Pickup Location
-                        </label>
-                        <input
-                            type="text"
-                            name="pickup_location"
-                            class="form-control"
-                            placeholder="Enter your current location"
-                            required>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">
-                            Destination Hospital
-                        </label>
-                        <input
-                            type="text"
-                            name="destination"
-                            class="form-control"
-                            placeholder="Enter hospital / destination">
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label fw-semibold">
-                            Latitude
-                        </label>
-                        <input
-                            type="number"
-                            step="any"
-                            name="pickup_latitude"
-                            class="form-control"
-                            placeholder="18.6298">
-                    </div>
-
-                    <div class="col-md-3">
-                        <label class="form-label fw-semibold">
-                            Longitude
-                        </label>
-                        <input
-                            type="number"
-                            step="any"
-                            name="pickup_longitude"
-                            class="form-control"
-                            placeholder="73.7997">
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label fw-semibold">
-                            Emergency Description
-                        </label>
-                        <textarea
-                            name="description"
-                            class="form-control"
-                            rows="2"
-                            placeholder="Briefly describe the emergency"></textarea>
-                    </div>
-
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-danger px-4 py-2 fw-semibold">
-                            <i class="fa-solid fa-truck-medical me-2"></i>
-                            Book Ambulance Now
-                        </button>
-                    </div>
-
-                </div>
-            </form>
-        </div>
-    </div>
-</section>
-
-<!-- ============================================================
-     AMBULANCE BOOKING
-     ============================================================ -->
-
-<div class="col-md-6 col-xl-4">
-    <div class="card h-100 shadow-sm border-0">
-        <div class="card-body p-4">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <div class="bg-danger-subtle text-danger rounded-3 p-3">
-                    <i class="fa-solid fa-truck-medical fs-4"></i>
-                </div>
-                <span class="badge bg-danger-subtle text-danger">
-                    Emergency
-                </span>
-            </div>
-
-            <h5 class="fw-bold">Ambulance</h5>
-
-            <p class="text-muted small mb-3">
-                Book an ambulance for emergency medical transportation.
-            </p>
-
-            <button type="button"
-                    class="btn btn-danger w-100"
-                    data-bs-toggle="modal"
-                    data-bs-target="#ambulanceBookingModal">
-                <i class="fa-solid fa-truck-medical me-2"></i>
-                Book Ambulance
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- ============================================================
-     AMBULANCE BOOKING MODAL
-     ============================================================ -->
-
-<div class="modal fade"
-     id="ambulanceBookingModal"
-     tabindex="-1"
-     aria-hidden="true">
-
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow">
-
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title fw-bold">
-                        <i class="fa-solid fa-truck-medical text-danger me-2"></i>
-                        Book an Ambulance
-                    </h5>
-                    <small class="text-muted">
-                        Enter emergency pickup and destination details.
-                    </small>
-                </div>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal">
-                </button>
-            </div>
-
-            <form method="POST" action="/book-ambulance">
-
-                <div class="modal-body">
-
-                    <div class="row g-3">
-
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                Emergency Category
-                            </label>
-
-                            <select name="emergency_category"
-                                    class="form-select"
-                                    required>
-
-                                <option value="" selected disabled>
-                                    Select emergency type
-                                </option>
-
-                                <option>
-                                    Category 1 - Cardiac / Respiratory Arrest
-                                </option>
-
-                                <option>
-                                    Category 2 - Major Trauma / Stroke
-                                </option>
-
-                                <option>
-                                    Category 3 - Urgent Medical Check
-                                </option>
-
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                Pickup Location
-                            </label>
-
-                            <input type="text"
-                                   name="pickup_location"
-                                   class="form-control"
-                                   placeholder="Enter your pickup location"
-                                   required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                Destination
-                            </label>
-
-                            <input type="text"
-                                   name="destination"
-                                   class="form-control"
-                                   placeholder="Hospital / destination">
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                Additional Details
-                            </label>
-
-                            <input type="text"
-                                   name="description"
-                                   class="form-control"
-                                   placeholder="Briefly describe the emergency">
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                Pickup Latitude
-                            </label>
-
-                            <input type="text"
-                                   name="pickup_latitude"
-                                   class="form-control"
-                                   placeholder="Optional">
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">
-                                Pickup Longitude
-                            </label>
-
-                            <input type="text"
-                                   name="pickup_longitude"
-                                   class="form-control"
-                                   placeholder="Optional">
-                        </div>
-
-                    </div>
-
-                    <div class="alert alert-danger-subtle mt-4 mb-0">
-                        <i class="fa-solid fa-circle-exclamation me-2"></i>
-                        For a real medical emergency, contact your local emergency
-                        service as well. This project booking is a demonstration
-                        feature.
-                    </div>
-
-                </div>
-
-                <div class="modal-footer">
-
-                    <button type="button"
-                            class="btn btn-light"
-                            data-bs-dismiss="modal">
-                        Cancel
-                    </button>
-
-                    <button type="submit"
-                            class="btn btn-danger">
-                        <i class="fa-solid fa-truck-medical me-2"></i>
-                        Confirm Ambulance Booking
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-    </div>
-</div>
 </body>
-
-
 </html>
