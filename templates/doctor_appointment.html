@@ -134,6 +134,10 @@ body{
     font-size: 52px;
     font-weight: 600;
 }
+.action-forms form {
+    display: inline-block;
+    margin: 2px;
+}
 </style>
 </head>
 <body>
@@ -149,66 +153,78 @@ body{
             <hr class="text-white-50">
             <ul class="nav flex-column gap-1">
                 <li class="nav-item">
-                    <a class="nav-link" href="/doctor-dashboard"><i class="fa-solid fa-chart-pie me-2"></i> Dashboard</a>
+                    <a class="nav-link" href="{{ url_for('doctor_dashboard') }}"><i class="fa-solid fa-chart-pie me-2"></i> Dashboard</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/patient-records"><i class="fa-solid fa-hospital-user me-2"></i> Patient Records</a>
+                    <a class="nav-link" href="{{ url_for('patient_records') }}"><i class="fa-solid fa-hospital-user me-2"></i> Patient Records</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link active" href="{{ url_for('doctor_appointments_list') }}"><i class="fa-solid fa-calendar-check me-2"></i> Appointments</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="{{url_for('prescriptions')}}"><i class="fa-solid fa-file-prescription me-2"></i> Prescriptions</a>
+                    <a class="nav-link" href="{{ url_for('doctor_dashboard') }}"><i class="fa-solid fa-file-prescription me-2"></i> Prescriptions</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/emergency-cases"><i class="fa-solid fa-truck-medical me-2"></i> Emergency cases</a>
+                    <a class="nav-link" href="{{ url_for('doctor_dashboard') }}"><i class="fa-solid fa-truck-medical me-2"></i> Emergency cases</a>
                 </li>
                 <li class="nav-item mt-5">
-                    <a class="nav-link text-warning" href="/"><i class="fa-solid fa-arrow-left me-2"></i> Back to Home</a>
+                    <a class="nav-link text-warning" href="{{ url_for('home') }}"><i class="fa-solid fa-arrow-left me-2"></i> Back to Home</a>
                 </li>
             </ul>
         </nav>
 
         <!-- Main Content -->
         <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['primary', 'secondary', 'success', 'danger', 'warning', 'info'] else 'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
             <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom">
                 <div>
                     <h1 class="h2 fw-bold text-dark">Appointment Management</h1>
-                    <p class="text-muted">Review, approve, or reschedule your incoming patient slots.</p>
+                    <p class="text-muted">Review, accept, decline, complete, or add prescriptions for your assigned patient appointments.</p>
                 </div>
             </div>
 
             <!-- Quick Overview Metrics -->
             <div class="row g-3 mb-4">
                 <div class="col-6 col-md-3">
-                    <div class="card metric-card p-3 shadow-sm text-center">
+                    <div class="card stat-card p-3 shadow-sm text-center">
                         <span class="text-muted small fw-medium d-block">Pending Approval</span>
-                        <h4 class="fw-bold text-warning mt-1 mb-0">{{pending_count}} Requests</h4>
+                        <h4 class="fw-bold text-warning mt-1 mb-0">{{ pending_count }} Requests</h4>
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <div class="card metric-card p-3 shadow-sm text-center">
-                        <span class="text-muted small fw-medium d-block">Confirmed Today</span>
-                        <h4 class="fw-bold text-success mt-1 mb-0">{{accepted_count}} Bookings</h4>
+                    <div class="card stat-card p-3 shadow-sm text-center">
+                        <span class="text-muted small fw-medium d-block">Accepted Bookings</span>
+                        <h4 class="fw-bold text-success mt-1 mb-0">{{ accepted_count }} Bookings</h4>
                     </div>
                 </div>
             </div>
 
             <!-- Appointment List -->
-            <div class="card appointment-card shadow-sm">
+            <div class="card table-card shadow-sm">
                 <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
-                    <h5 class="m-0 fw-bold text-dark"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Active Schedule Requests</h5>
+                    <h5 class="m-0 fw-bold text-dark"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Assigned Schedule Requests</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead>
                                 <tr>
-                                    <th class="ps-4">Requested Time</th>
+                                    <th class="ps-4">Date &amp; Time</th>
                                     <th>Patient</th>
                                     <th>Symptom Summary</th>
+                                    <th>Prescription</th>
                                     <th>Status</th>
-                                    <th class="text-end pe-4">Decision</th>
+                                    <th class="text-end pe-4">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -217,45 +233,72 @@ body{
 
     {% for appointment in appointments %}
     <tr>
-        <td>{{ appointment.time }}</td>
-        <td>{{ appointment.patient_name }}</td>
+        <td class="ps-4">
+            <div>{{ appointment.appointment_date or "—" }}</div>
+            <small class="text-muted">{{ appointment.appointment_time or appointment.time or "—" }}</small>
+        </td>
+        <td>
+            <strong>{{ appointment.patient_name }}</strong>
+            {% if appointment.age or appointment.gender %}
+                <div class="small text-muted">{{ appointment.age or "" }}{% if appointment.age and appointment.gender %}, {% endif %}{{ appointment.gender or "" }}</div>
+            {% endif %}
+        </td>
         <td>{{ appointment.symptoms }}</td>
-        <td>{{ appointment.status }}</td>
-        <td class="text-end pe-4">
+        <td>
+            <div class="small mb-2">{{ appointment.prescription or "No prescription added" }}</div>
+            <form action="{{ url_for('add_appointment_prescription', appointment_id=appointment.id) }}" method="POST" class="d-flex flex-column gap-1">
+                <input
+                    type="text"
+                    name="prescription"
+                    class="form-control form-control-sm"
+                    placeholder="Prescription notes / medicines"
+                    value="{{ appointment.prescription or '' }}">
+                <button type="submit" class="btn btn-sm btn-outline-primary">
+                    <i class="fa-solid fa-notes-medical me-1"></i>Save Prescription
+                </button>
+            </form>
+        </td>
+        <td>
+            {% if appointment.status in ["Accepted", "Completed"] %}
+                <span class="badge bg-success">{{ appointment.status }}</span>
+            {% elif appointment.status == "Pending" %}
+                <span class="badge bg-warning text-dark">Pending</span>
+            {% elif appointment.status == "Declined" %}
+                <span class="badge bg-danger">Declined</span>
+            {% else %}
+                <span class="badge bg-secondary">{{ appointment.status }}</span>
+            {% endif %}
+        </td>
+        <td class="text-end pe-4 action-forms">
+            <form action="{{ url_for('accept_appointment', appointment_id=appointment.id) }}" method="POST">
+                <button type="submit" class="btn btn-sm btn-success">
+                    <i class="fa-solid fa-circle-check"></i> Accept
+                </button>
+            </form>
 
-    <form action="/appointment-status/{{ appointment.id }}/Accepted"
-          method="POST">
+            <form action="{{ url_for('decline_appointment', appointment_id=appointment.id) }}" method="POST">
+                <button type="submit" class="btn btn-sm btn-danger">
+                    <i class="fa-solid fa-circle-xmark"></i> Decline
+                </button>
+            </form>
 
-        <button type="submit" class="btn btn-success">
-            <i class="fa-solid fa-circle-check"></i>
-            Accept
-        </button>
-
-    </form>
-
-    <form action="/appointment-status/{{ appointment.id }}/Declined"
-          method="POST">
-
-        <button type="submit" class="btn btn-danger">
-            <i class="fa-solid fa-circle-xmark"></i>
-            Reject
-        </button>
-
-    </form>
-
-</td>
-           
+            <form action="{{ url_for('complete_appointment', appointment_id=appointment.id) }}" method="POST">
+                <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="fa-solid fa-check-double"></i> Complete
+                </button>
+            </form>
+        </td>
     </tr>
     {% endfor %}
 
 {% else %}
 
 <tr>
-    <td colspan="5" class="text-center py-5">
+    <td colspan="6" class="text-center py-5">
         <i class="fa-solid fa-calendar-xmark fa-3x text-secondary mb-3"></i>
         <h5>No Appointments Available</h5>
         <p class="text-muted">
-            No patients have booked appointments yet.
+            No patients have booked appointments with you yet.
         </p>
     </td>
 </tr>

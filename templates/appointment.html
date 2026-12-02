@@ -13,8 +13,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    
-<style>
+    <style>
 
 /* =========================================
    CAREORBIT APPOINTMENT MANAGEMENT
@@ -56,6 +55,36 @@ body {
 
 a {
     text-decoration: none;
+}
+
+.navbar {
+    background: linear-gradient(
+        90deg,
+        var(--primary) 0%,
+        var(--primary-dark) 100%
+    );
+    box-shadow: 0 4px 16px rgba(16, 99, 229, 0.15);
+}
+
+.page-title {
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 20px;
+}
+
+.card-custom,
+.table-card,
+.empty-state {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 32px;
+    box-shadow: 0 8px 25px rgba(24, 39, 75, 0.07);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
 }
 
 
@@ -416,15 +445,6 @@ main > div:first-child p {
     font-weight: 600;
 
     white-space: nowrap;
-}
-
-
-/*
-   Give normal text status a cleaner appearance.
-   Your existing status text remains unchanged.
-*/
-
-.appointment-card .table tbody td:nth-child(4) {
     color: #344054;
 }
 
@@ -710,8 +730,7 @@ main > div:first-child p {
 
 }
 
-</style>
-    
+    </style>
 </head>
 
 <body>
@@ -720,11 +739,11 @@ main > div:first-child p {
 
     <div class="container">
 
-        <a class="navbar-brand fw-bold" href="/patient-dashboard">
+        <a class="navbar-brand fw-bold" href="{{ url_for('patient_dashboard') }}">
             🩺 CareOrbit
         </a>
 
-        <a href="/logout" class="btn btn-light">
+        <a href="{{ url_for('logout') }}" class="btn btn-light">
             Logout
         </a>
 
@@ -734,27 +753,50 @@ main > div:first-child p {
 
 <div class="container py-5">
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category if category in ['primary', 'secondary', 'success', 'danger', 'warning', 'info'] else 'info' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
     <h2 class="page-title">
         📅 Book an Appointment
     </h2>
 
     <div class="card-custom">
 
-        <form action="/book-appointment" method="POST">
+        <form action="{{ url_for('book_appointment') }}" method="POST">
 
             <div class="mb-3">
-                <label class="form-label">Doctor Name</label>
-                <input
-                    type="text"
-                    name="doctor_name"
-                    class="form-control"
-                    placeholder="Enter doctor's name"
+                <label class="form-label" for="doctor_id">Select Doctor</label>
+                <select
+                    id="doctor_id"
+                    name="doctor_id"
+                    class="form-select"
                     required>
+                    <option value="" selected disabled>Choose an approved doctor...</option>
+                    {% for doc in doctors %}
+                        <option value="{{ doc.id }}">
+                            Dr. {{ doc.full_name }}{% if doc.specialization %} ({{ doc.specialization }}){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+                {% if not doctors %}
+                    <div class="form-text text-warning">
+                        No approved and active doctors are available right now.
+                    </div>
+                {% endif %}
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Appointment Date</label>
+                <label class="form-label" for="appointment_date">Appointment Date</label>
                 <input
+                    id="appointment_date"
                     type="date"
                     name="appointment_date"
                     class="form-control"
@@ -762,8 +804,9 @@ main > div:first-child p {
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Appointment Time</label>
+                <label class="form-label" for="appointment_time">Appointment Time</label>
                 <input
+                    id="appointment_time"
                     type="time"
                     name="appointment_time"
                     class="form-control"
@@ -771,8 +814,9 @@ main > div:first-child p {
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Symptoms</label>
+                <label class="form-label" for="symptoms">Symptoms</label>
                 <textarea
+                    id="symptoms"
                     name="symptoms"
                     class="form-control"
                     rows="4"
@@ -780,7 +824,7 @@ main > div:first-child p {
                     required></textarea>
             </div>
 
-            <button class="btn btn-primary">
+            <button type="submit" class="btn btn-primary" {% if not doctors %}disabled{% endif %}>
                 📅 Book Appointment
             </button>
 
@@ -806,6 +850,8 @@ main > div:first-child p {
                         <th>Doctor</th>
                         <th>Date</th>
                         <th>Time</th>
+                        <th>Symptoms</th>
+                        <th>Prescription</th>
                         <th>Status</th>
                     </tr>
 
@@ -826,15 +872,23 @@ main > div:first-child p {
                         </td>
 
                         <td>
-                            {{ appointment.appointment_time }}
+                            {{ appointment.appointment_time or appointment.time }}
+                        </td>
+
+                        <td>
+                            {{ appointment.symptoms }}
+                        </td>
+
+                        <td>
+                            {{ appointment.prescription or "—" }}
                         </td>
 
                         <td>
 
-                            {% if appointment.status == "Confirmed" %}
+                            {% if appointment.status in ["Confirmed", "Accepted", "Completed"] %}
 
                                 <span class="badge bg-success">
-                                    Confirmed
+                                    {{ appointment.status }}
                                 </span>
 
                             {% elif appointment.status == "Pending" %}
@@ -843,10 +897,10 @@ main > div:first-child p {
                                     Pending
                                 </span>
 
-                            {% elif appointment.status == "Cancelled" %}
+                            {% elif appointment.status in ["Cancelled", "Declined"] %}
 
                                 <span class="badge bg-danger">
-                                    Cancelled
+                                    {{ appointment.status }}
                                 </span>
 
                             {% else %}

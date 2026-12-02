@@ -143,211 +143,238 @@ body{
         <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse p-4">
             <div class="sidebar-brand fw-bold mb-4"><i class="fa-solid fa-house-medical me-2"></i> CareOrbit</div>
             <ul class="nav flex-column">
-                <li class="nav-item"><a class="nav-link active" href="#"><i class="fa-solid fa-chart-pie me-2"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="/patient-records"><i class="fa-solid fa-hospital-user me-2"></i> Patient Records</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('doctor_dashboard') }}"><i class="fa-solid fa-chart-pie me-2"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('patient_records') }}"><i class="fa-solid fa-hospital-user me-2"></i> Patient Records</a></li>
                 <li class="nav-item">
-    <a class="nav-link" href="{{ url_for('doctor_appointments_list') }}">
-    <i class="fa-solid fa-calendar-check me-2"></i>
-    Appointments
-</a>
-</li>
-<li class="nav-item">
-    <a class="nav-link" href="/prescriptions"><i class="fa-solid fa-file-prescription me-2"></i> Prescriptions</a>
-</li>
-<li class="nav-item">
-    <a class="nav-link" href="/emergency-cases"><i class="fa-solid fa-truck-medical me-2"></i> Emergency cases</a>
-</li>
-                <li class="nav-item mt-5"><a class="nav-link text-warning" href="/"><i class="fa-solid fa-arrow-left me-2"></i> Back to Home</a></li>
+                    <a class="nav-link" href="{{ url_for('doctor_appointments_list') }}">
+                        <i class="fa-solid fa-calendar-check me-2"></i>
+                        Appointments
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('doctor_appointments_list') }}"><i class="fa-solid fa-file-prescription me-2"></i> Prescriptions</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('edit_doctor_profile') }}" class="nav-link">
+                        <i class="fa-solid fa-user me-2"></i>
+                        My Profile
+                    </a>
+                </li>
+                <li class="nav-item mt-4">
+                    <a class="nav-link text-danger" href="{{ url_for('logout') }}">
+                        <i class="fa-solid fa-right-from-bracket me-2"></i>
+                        Logout
+                    </a>
+                </li>
+                <li class="nav-item mt-2"><a class="nav-link text-warning" href="{{ url_for('home') }}"><i class="fa-solid fa-arrow-left me-2"></i> Back to Home</a></li>
             </ul>
-            <li class="nav-item mt-5">
-    <a class="nav-link text-danger" href="/doctor-logout">
-        <i class="fa-solid fa-right-from-bracket me-2"></i>
-        Logout
-    </a>
-</li>
-<a href="{{ url_for('doctor_profile') }}" class="nav-link">
-    <i class="fa-solid fa-user"></i>
-    My Profile
-</a>
-<li class="nav-item">
-    <a class="nav-link" href="#">
-        <i class="fa-solid fa-bell me-2"></i>
-        Notifications
-    </a>
-</li>
         </nav>
 
         <!-- Main Content -->
         <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category in ['primary', 'secondary', 'success', 'danger', 'warning', 'info'] else 'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
             <div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
-                <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex justify-content-between align-items-center w-100">
 
-    <div>
-        <h2 class="fw-bold mb-1">
-            Welcome, Dr. {{ doctor.full_name }}
-        </h2>
+                    <div>
+                        <h2 class="fw-bold mb-1">
+                            Welcome, Dr. {{ doctor.full_name }}
+                        </h2>
 
-        <p class="text-muted">
-            Here's what's happening today.
-        </p>
-    </div>
+                        <p class="text-muted mb-0">
+                            Here's what's happening today.
+                        </p>
+                    </div>
 
-    <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center">
 
-        {% if doctor.profile_photo %}
-            <img src="{{ url_for('static', filename='uploads/' ~ doctor.profile_photo) }}"
-                 style="width:55px;
-                        height:55px;
-                        border-radius:50%;
-                        object-fit:cover;
-                        border:3px solid #1063e5;">
-        {% else %}
-            <img src="{{ url_for('static', filename='images/default-doctor.png') }}"
-                 style="width:55px;
-                        height:55px;
-                        border-radius:50%;">
-        {% endif %}
+                        {% if doctor.profile_photo %}
+                            <img src="{{ url_for('static', filename='uploads/' ~ doctor.profile_photo) }}"
+                                 alt="Dr. {{ doctor.full_name }}"
+                                 style="width:55px;
+                                        height:55px;
+                                        border-radius:50%;
+                                        object-fit:cover;
+                                        border:3px solid #1063e5;">
+                        {% else %}
+                            <div class="letter-avatar"
+                                 style="width:55px;
+                                        height:55px;
+                                        border-radius:50%;
+                                        font-size:22px;">
+                                {{ doctor.full_name[:1] | upper }}
+                            </div>
+                        {% endif %}
 
-        <div class="ms-3">
-            <h6 class="mb-0 fw-bold">
-                Dr. {{ doctor.full_name }}
-            </h6>
+                        <div class="ms-3">
+                            <h6 class="mb-0 fw-bold">
+                                Dr. {{ doctor.full_name }}
+                            </h6>
 
-            <small class="text-muted">
-                {{ doctor.specialization }}
-            </small>
-        </div>
+                            <small class="text-muted">
+                                {{ doctor.specialization or "General Physician" }}
+                            </small>
+                        </div>
 
-    </div>
+                    </div>
 
-</div>
+                </div>
             </div>
+
             <!-- Stats Metric Cards -->
-<div class="row g-4 mb-4">
-    <!-- Today's Visits -->
-    <div class="col-12 col-sm-6 col-lg-3">
-        <div class="card stat-card p-3 shadow-sm">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted small fw-medium">Today's Visits</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ todays_count }}</h3>
+            <div class="row g-4 mb-4">
+                <!-- Today's Visits -->
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <div class="card stat-card p-3 shadow-sm">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted small fw-medium">Today's Visits</span>
+                                <h3 class="fw-bold text-dark mt-1 mb-0">{{ todays_count }}</h3>
+                            </div>
+                            <div class="stat-icon bg-primary-subtle text-primary">
+                                <i class="fa-solid fa-user-injured fa-xl"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="stat-icon bg-primary-subtle text-primary">
-                    <i class="fa-solid fa-user-injured fa-xl"></i>
+                
+                <!-- Completed -->
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <div class="card stat-card p-3 shadow-sm">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted small fw-medium">Completed</span>
+                                <h3 class="fw-bold text-dark mt-1 mb-0">{{ completed_count }}</h3>
+                            </div>
+                            <div class="stat-icon bg-success-subtle text-success">
+                                <i class="fa-solid fa-circle-check fa-xl"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Completed -->
-    <div class="col-12 col-sm-6 col-lg-3">
-        <div class="card stat-card p-3 shadow-sm">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted small fw-medium">Completed</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ completed_count }}</h3>
-                </div>
-                <div class="stat-icon bg-success-subtle text-success">
-                    <i class="fa-solid fa-circle-check fa-xl"></i>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Pending Approvals -->
-    <div class="col-12 col-sm-6 col-lg-3">
-        <div class="card stat-card p-3 shadow-sm">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="text-muted small fw-medium">Pending</span>
-                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ pending_count }}</h3>
-                </div>
-                <div class="stat-icon bg-warning-subtle text-warning">
-                    <i class="fa-solid fa-clock fa-xl"></i>
+                <!-- Pending Approvals -->
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <div class="card stat-card p-3 shadow-sm">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <span class="text-muted small fw-medium">Pending</span>
+                                <h3 class="fw-bold text-dark mt-1 mb-0">{{ pending_count }}</h3>
+                            </div>
+                            <div class="stat-icon bg-warning-subtle text-warning">
+                                <i class="fa-solid fa-clock fa-xl"></i>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
-</div>
 
             <!-- Appointment Table -->
             <div class="card table-card shadow-sm">
-                <div class="card-header bg-white py-3 border-0"><h5 class="m-0 fw-bold"><i class="fa-solid fa-calendar-alt text-primary me-2"></i>Today's Appointment Schedule</h5></div>
+                <div class="card-header bg-white py-3 border-0"><h5 class="m-0 fw-bold"><i class="fa-solid fa-calendar-alt text-primary me-2"></i>Your Appointment Schedule</h5></div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead>
-<tr>
-    <th class="ps-4" style="width:10%;">Time</th>
-    <th style="width:18%;">Patient Name</th>
-    <th style="width:15%;">Gender / Age</th>
-    <th style="width:27%;">Symptoms</th>
-    <th style="width:10%;">Status</th>
-    <th class="text-end pe-4" style="width:20%;">Actions</th>
-</tr>
-</thead>
+                            <tr>
+                                <th class="ps-4">Date &amp; Time</th>
+                                <th>Patient Name</th>
+                                <th>Gender / Age</th>
+                                <th>Symptoms</th>
+                                <th>Prescription</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
                         <tbody>
                             {% for appointment in appointments %}
                             <tr>
-                                <td class="ps-4 fw-semibold">{{ appointment.time }}</td>
+                                <td class="ps-4 fw-semibold">
+                                    <div>{{ appointment.appointment_date or "—" }}</div>
+                                    <small class="text-muted">{{ appointment.appointment_time or appointment.time or "—" }}</small>
+                                </td>
                                 <td>{{ appointment.patient_name }}</td>
                                 <td>{{ appointment.gender }} / {{ appointment.age }}</td>
                                 <td>{{ appointment.symptoms }}</td>
+                                <td style="min-width: 200px;">
+                                    <div class="small mb-1">{{ appointment.prescription or "No prescription" }}</div>
+                                    <form action="{{ url_for('add_appointment_prescription', appointment_id=appointment.id) }}" method="POST" class="d-flex gap-1">
+                                        <input type="text"
+                                               name="prescription"
+                                               class="form-control form-control-sm"
+                                               placeholder="Add prescription"
+                                               value="{{ appointment.prescription or '' }}">
+                                        <button type="submit" class="btn btn-outline-primary btn-sm" title="Save Prescription">
+                                            <i class="fa-solid fa-notes-medical"></i>
+                                        </button>
+                                    </form>
+                                </td>
                                 <td>
-    {% if appointment.status == "Completed" %}
-        <span class="badge bg-success">Completed</span>
+                                    {% if appointment.status == "Completed" %}
+                                        <span class="badge bg-success">Completed</span>
+                                    {% elif appointment.status == "Accepted" %}
+                                        <span class="badge bg-primary">Accepted</span>
+                                    {% elif appointment.status == "Declined" %}
+                                        <span class="badge bg-danger">Declined</span>
+                                    {% elif appointment.status == "Dispensed" %}
+                                        <span class="badge bg-info">Dispensed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end align-items-center flex-wrap gap-1">
+                                        {% if appointment.patient_id %}
+                                        <a href="{{ url_for('doctor_appointments', patient_id=appointment.patient_id) }}"
+                                           class="btn btn-outline-primary btn-sm"
+                                           title="Patient Appointments">
+                                            <i class="fa-solid fa-user-doctor"></i>
+                                        </a>
+                                        {% endif %}
 
-    {% elif appointment.status == "Accepted" %}
-        <span class="badge bg-primary">Accepted</span>
+                                        <form action="{{ url_for('accept_appointment', appointment_id=appointment.id) }}"
+                                              method="POST"
+                                              style="margin:0;">
+                                            <button type="submit"
+                                                    class="btn btn-outline-success btn-sm"
+                                                    title="Accept">
+                                                <i class="fa-solid fa-check"></i>
+                                            </button>
+                                        </form>
 
-    {% elif appointment.status == "Declined" %}
-        <span class="badge bg-danger">Declined</span>
+                                        <form action="{{ url_for('decline_appointment', appointment_id=appointment.id) }}"
+                                              method="POST"
+                                              style="margin:0;">
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    title="Decline">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </form>
 
-    {% elif appointment.status == "Dispensed" %}
-        <span class="badge bg-info">Dispensed</span>
-
-    {% else %}
-        <span class="badge bg-warning text-dark">Pending</span>
-    {% endif %}
-</td>
-<td class="text-end pe-4">
-
-    <div class="d-flex justify-content-end align-items-center gap-2">
-        <a href="{{ url_for('doctor_appointments_list') }}"
-   class="btn btn-outline-primary btn-sm"
-   title="Appointment Management">
-    <i class="fa-solid fa-calendar-check"></i>
-</a>
-
-        <a href="/patient-records/{{ appointment.patient_id }}"
-           class="btn btn-primary btn-sm"
-           title="Examine">
-            <i class="fa-solid fa-user-doctor"></i>
-        </a>
-
-        <a href="{{ url_for('lab_request', id=appointment.id) }}"
-           class="btn btn-warning btn-sm"
-           title="Lab Request">
-            <i class="fa-solid fa-flask"></i>
-        </a>
-
-        <form action="/appointment-status/{{ appointment.id }}/Completed"
-              method="POST"
-              style="margin:0;">
-
-            <button type="submit"
-                    class="btn btn-success btn-sm"
-                    title="Complete">
-                <i class="fa-solid fa-circle-check"></i>
-            </button>
-
-        </form>
-
-    </div>
-
-</td>
+                                        <form action="{{ url_for('complete_appointment', appointment_id=appointment.id) }}"
+                                              method="POST"
+                                              style="margin:0;">
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm"
+                                                    title="Complete">
+                                                <i class="fa-solid fa-circle-check"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
                             </tr>
                             {% else %}
-                            <tr><td colspan="6" class="text-center py-4 text-muted">No appointments found.</td></tr>
+                            <tr><td colspan="7" class="text-center py-4 text-muted">No appointments found.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -356,5 +383,6 @@ body{
         </main>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

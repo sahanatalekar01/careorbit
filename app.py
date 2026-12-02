@@ -3,8 +3,8 @@ from datetime import datetime, timedelta
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash
 from werkzeug.utils import secure_filename
 from models import (
-    db, Patient, Appointment, Report, User, Prescription, LabTest, 
-    AmbulanceUnit, Notification, Ward, Medicine, AuditLog, Analyzer
+    db, Patient, Appointment, Report, User, Prescription, LabTest,
+    AmbulanceUnit, AmbulanceBooking, Notification, Ward, Medicine, AuditLog, Analyzer
 )
 
 app = Flask(__name__)
@@ -21,25 +21,46 @@ app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-# DATABASE INITIALIZATION
+# DATABASE INITIALIZATION & SAFE SQLITE MIGRATION
 db.init_app(app)
 with app.app_context():
     db.create_all()
 
+    with db.engine.begin() as connection:
+        appointment_columns = {
+            row[1]
+            for row in connection.exec_driver_sql(
+                "PRAGMA table_info(appointment)"
+            ).fetchall()
+        }
+
+        if "doctor_id" not in appointment_columns:
+            connection.exec_driver_sql(
+                "ALTER TABLE appointment "
+                "ADD COLUMN doctor_id INTEGER REFERENCES user(id)"
+            )
+
+        if "prescription" not in appointment_columns:
+            connection.exec_driver_sql(
+                "ALTER TABLE appointment ADD COLUMN prescription TEXT"
+            )
+
 # IMAGE UPLOAD SETTINGS
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 
+
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
 
 # HELPER FUNCTION FOR PROFILE CHECK
 def is_profile_complete(patient):
     """Checks if required profile fields are completed for a patient."""
     if not patient:
         return False
-    
-    contact = getattr(patient, 'emergency_contact', None) or getattr(patient, 'phone', None)
-    
+
+    contact = getattr(patient, "emergency_contact", None) or getattr(patient, "phone", None)
+
     required_fields = [
         patient.age,
         patient.gender,
@@ -49,6 +70,40 @@ def is_profile_complete(patient):
         patient.medical_history
     ]
     return all(field is not None and str(field).strip() != "" for field in required_fields)
+
+
+# HELPER FUNCTION FOR DOCTOR AUTHENTICATION
+def get_current_doctor():
+    """Return the logged-in, approved and active doctor; otherwise None."""
+    if session.get("role") != "doctor" or not session.get("user_id"):
+        return None
+
+    doctor = db.session.get(User, session["user_id"])
+    if not doctor:
+        return None
+
+    if (
+        doctor.role != "doctor"
+        or doctor.verification_status != "Approved"
+        or doctor.status != "Active"
+    ):
+        return None
+
+    return doctor
+
+
+def get_owned_appointment_or_redirect(appointment_id, doctor):
+    """Fetch an appointment only if it belongs to the logged-in doctor."""
+    appt = db.session.get(Appointment, appointment_id)
+    if not appt:
+        flash("Appointment not found.", "danger")
+        return None, redirect(url_for("doctor_dashboard"))
+
+    if appt.doctor_id != doctor.id:
+        flash("You are not authorized to access or modify another doctor's appointment.", "danger")
+        return None, redirect(url_for("doctor_dashboard"))
+
+    return appt, None
 
 
 # HOME
@@ -89,19 +144,19 @@ def patient_register():
             "address": request.form.get("address"),
             "medical_history": request.form.get("medical_history")
         }
-        
-        if hasattr(Patient, 'emergency_contact'):
-            patient_kwargs['emergency_contact'] = phone_val
-        if hasattr(Patient, 'phone'):
-            patient_kwargs['phone'] = phone_val
+
+        if hasattr(Patient, "emergency_contact"):
+            patient_kwargs["emergency_contact"] = phone_val
+        if hasattr(Patient, "phone"):
+            patient_kwargs["phone"] = phone_val
 
         patient = Patient(**patient_kwargs)
         db.session.add(patient)
         db.session.commit()
-        
+
         flash("Registration successful! Please login.", "success")
         return redirect(url_for("patient_login"))
-        
+
     return render_template("patient_register.html")
 
 
@@ -129,7 +184,7 @@ def patient_login():
 
         flash("Invalid Email or Password.", "danger")
         return redirect(url_for("patient_login"))
-        
+
     return render_template("patient_login.html")
 
 
@@ -139,7 +194,7 @@ def complete_profile():
     if "patient_id" not in session:
         flash("Please log in first.", "danger")
         return redirect(url_for("patient_login"))
-    
+
     patient = Patient.query.get_or_404(session["patient_id"])
 
     if request.method == "POST":
@@ -151,9 +206,9 @@ def complete_profile():
         patient.medical_history = request.form.get("medical_history")
 
         contact_val = request.form.get("emergency_contact") or request.form.get("phone")
-        if hasattr(patient, 'emergency_contact'):
+        if hasattr(patient, "emergency_contact"):
             patient.emergency_contact = contact_val
-        if hasattr(patient, 'phone'):
+        if hasattr(patient, "phone"):
             patient.phone = contact_val
 
         db.session.commit()
@@ -176,11 +231,14 @@ def patient_prescriptions():
     if "patient_id" not in session:
         return redirect(url_for("patient_login"))
     prescriptions = Prescription.query.filter_by(patient_name=session.get("patient_name")).all()
-    return render_template("patient_prescriptions.html", prescriptions=prescriptions, patient_name=session.get("patient_name"))
+    return render_template(
+        "patient_prescriptions.html",
+        prescriptions=prescriptions,
+        patient_name=session.get("patient_name")
+    )
 
 
 # PATIENT DASHBOARD
-@app.route("/patient-dashboard")
 @app.route("/patient-dashboard")
 def patient_dashboard():
     if "patient_id" not in session:
@@ -194,23 +252,21 @@ def patient_dashboard():
 
     next_steps = []
 
-    # Check pending appointments
     appointments = Appointment.query.filter_by(
         patient_id=patient.id
     ).all()
 
-    for appointment in appointments:
-        if (appointment.status or "").lower() == "pending":
+    for appt in appointments:
+        if (appt.status or "").lower() == "pending":
             next_steps.append({
                 "title": "Appointment awaiting confirmation",
                 "details": (
-                    f"Your appointment with {appointment.doctor_name} "
+                    f"Your appointment with {appt.doctor_name} "
                     "is awaiting confirmation."
                 ),
                 "link": "/appointment"
             })
 
-    # Check pending laboratory tests
     lab_tests = LabTest.query.filter_by(
         patient_name=patient.full_name
     ).all()
@@ -232,14 +288,10 @@ def patient_dashboard():
         next_steps=next_steps
     )
 
-# ============================================================
-# PATIENT AMBULANCE BOOKING
-# ============================================================
 
+# PATIENT AMBULANCE BOOKING
 @app.route("/book-ambulance", methods=["POST"])
 def book_ambulance():
-    from models import AmbulanceBooking
-
     if "patient_id" not in session:
         return redirect(url_for("patient_login"))
 
@@ -268,7 +320,6 @@ def book_ambulance():
         flash("Please enter your pickup location.", "warning")
         return redirect(url_for("patient_dashboard"))
 
-    # Find the first available ambulance
     ambulance = AmbulanceUnit.query.filter_by(
         status="Available"
     ).first()
@@ -280,7 +331,6 @@ def book_ambulance():
         )
         return redirect(url_for("patient_dashboard"))
 
-    # Convert coordinates safely
     lat = None
     lng = None
 
@@ -294,7 +344,6 @@ def book_ambulance():
         lat = None
         lng = None
 
-    # Create booking
     booking = AmbulanceBooking(
         patient_id=patient.id,
         ambulance_id=ambulance.id,
@@ -308,7 +357,6 @@ def book_ambulance():
         accepted_at=datetime.utcnow()
     )
 
-    # Update ambulance
     ambulance.status = "On Mission"
     ambulance.current_destination = (
         destination if destination else pickup_location
@@ -327,6 +375,7 @@ def book_ambulance():
     )
 
     return redirect(url_for("patient_dashboard"))
+
 
 # PATIENT PROFILE
 @app.route("/patient-profile")
@@ -379,35 +428,34 @@ def analyze():
         risk, recommendation = "High", "Seek immediate medical attention."
 
     return jsonify({
-        "status": "success", "symptoms": symptoms, "risk": risk,
-        "recommendation": recommendation, "uploaded_image": uploaded_image
+        "status": "success",
+        "symptoms": symptoms,
+        "risk": risk,
+        "recommendation": recommendation,
+        "uploaded_image": uploaded_image
     })
 
 
-# APPOINTMENT
+# APPOINTMENTS (PATIENT BOOKING & DOCTOR VIEW/ACTIONS)
 @app.route("/appointment")
 def appointment():
     if "patient_id" not in session:
         return redirect(url_for("patient_login"))
-    appointments = Appointment.query.filter_by(patient_id=session["patient_id"]).all()
-    return render_template("appointment.html", appointments=appointments)
 
+    appointments = Appointment.query.filter_by(
+        patient_id=session["patient_id"]
+    ).order_by(Appointment.id.desc()).all()
 
-@app.route("/doctor-appointments-list")
-def doctor_appointments_list():
-    appointments = Appointment.query.all()
-    return render_template("doctor_appointment.html", appointments=appointments)
+    doctors = User.query.filter_by(
+        role="doctor",
+        verification_status="Approved",
+        status="Active"
+    ).order_by(User.full_name.asc()).all()
 
-
-@app.route("/appointments/<int:patient_id>")
-def doctor_appointments(patient_id):
-    appointments = Appointment.query.filter_by(patient_id=patient_id).all()
-    patient = Patient.query.get_or_404(patient_id)
-    pending_count = Appointment.query.filter_by(patient_id=patient_id, status="Pending").count()
-    accepted_count = Appointment.query.filter_by(patient_id=patient_id, status="Accepted").count()
     return render_template(
-        "doctor_appointment.html", patient=patient, appointments=appointments,
-        pending_count=pending_count, accepted_count=accepted_count
+        "appointment.html",
+        appointments=appointments,
+        doctors=doctors
     )
 
 
@@ -416,32 +464,219 @@ def book_appointment():
     if "patient_id" not in session:
         return redirect(url_for("patient_login"))
 
+    if request.method == "GET":
+        return redirect(url_for("appointment"))
+
     patient = db.session.get(Patient, session["patient_id"])
-    appt_date_str = request.form.get("appointment_date")
-    appointment_date = None
+    if not patient:
+        flash("Patient account not found. Please login again.", "danger")
+        return redirect(url_for("patient_login"))
 
-    if appt_date_str:
-        try:
-            appointment_date = datetime.strptime(appt_date_str, "%Y-%m-%d").date()
-        except ValueError:
-            appointment_date = datetime.today().date()
+    if patient.age is None or not patient.gender:
+        flash(
+            "Please complete your age and gender in your patient profile before booking.",
+            "warning"
+        )
+        return redirect(url_for("appointment"))
 
-    time_val = request.form.get("appointment_time") or request.form.get("time")
-    appointment = Appointment(
-        patient_id=session["patient_id"],
-        patient_name=(patient.full_name if patient else request.form.get("patient_name")),
-        age=(patient.age if patient else (int(request.form.get("age")) if request.form.get("age") and request.form.get("age").isdigit() else None)),
-        gender=(patient.gender if patient else request.form.get("gender")),
-        symptoms=request.form.get("symptoms"),
-        doctor_name=request.form.get("doctor_name"),
+    doctor_id = request.form.get("doctor_id", type=int)
+    doctor = User.query.filter_by(
+        id=doctor_id,
+        role="doctor",
+        verification_status="Approved",
+        status="Active"
+    ).first()
+
+    if not doctor:
+        flash("Please select a valid approved doctor.", "danger")
+        return redirect(url_for("appointment"))
+
+    appt_date_str = request.form.get("appointment_date", "").strip()
+    try:
+        appointment_date = datetime.strptime(
+            appt_date_str, "%Y-%m-%d"
+        ).date()
+    except (ValueError, TypeError):
+        flash("Please select a valid appointment date.", "danger")
+        return redirect(url_for("appointment"))
+
+    time_val = (
+        request.form.get("appointment_time", "").strip()
+        or request.form.get("time", "").strip()
+    )
+    symptoms = request.form.get("symptoms", "").strip()
+
+    if not time_val or not symptoms:
+        flash("Please complete all appointment details.", "danger")
+        return redirect(url_for("appointment"))
+
+    appointment_item = Appointment(
+        patient_id=patient.id,
+        doctor_id=doctor.id,
+        patient_name=patient.full_name,
+        doctor_name=doctor.full_name,
+        age=patient.age,
+        gender=patient.gender,
+        symptoms=symptoms,
         appointment_date=appointment_date,
         appointment_time=time_val,
         time=time_val,
         status="Pending"
     )
-    db.session.add(appointment)
+
+    db.session.add(appointment_item)
     db.session.commit()
+
+    flash("Appointment booked successfully.", "success")
     return redirect(url_for("appointment"))
+
+
+@app.route("/doctor-appointments-list")
+def doctor_appointments_list():
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login with an approved doctor account.", "danger")
+        return redirect(url_for("doctor_login"))
+
+    appointments = Appointment.query.filter_by(
+        doctor_id=doctor.id
+    ).order_by(Appointment.id.desc()).all()
+
+    pending_count = Appointment.query.filter_by(
+        doctor_id=doctor.id, status="Pending"
+    ).count()
+
+    accepted_count = Appointment.query.filter_by(
+        doctor_id=doctor.id, status="Accepted"
+    ).count()
+
+    return render_template(
+        "doctor_appointment.html",
+        appointments=appointments,
+        pending_count=pending_count,
+        accepted_count=accepted_count,
+        doctor=doctor
+    )
+
+
+@app.route("/appointments/<int:patient_id>")
+def doctor_appointments(patient_id):
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login as a doctor.", "danger")
+        return redirect(url_for("doctor_login"))
+
+    patient = Patient.query.get_or_404(patient_id)
+    appointments = Appointment.query.filter_by(
+        patient_id=patient_id,
+        doctor_id=doctor.id
+    ).order_by(Appointment.id.desc()).all()
+
+    if not appointments:
+        flash("No appointments for this patient are assigned to you.", "warning")
+        return redirect(url_for("doctor_appointments_list"))
+
+    pending_count = sum(1 for item in appointments if item.status == "Pending")
+    accepted_count = sum(1 for item in appointments if item.status == "Accepted")
+
+    return render_template(
+        "doctor_appointment.html",
+        patient=patient,
+        appointments=appointments,
+        pending_count=pending_count,
+        accepted_count=accepted_count,
+        doctor=doctor
+    )
+
+
+@app.route("/doctor/appointment/<int:appointment_id>/accept", methods=["POST"])
+def accept_appointment(appointment_id):
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login with an approved doctor account.", "danger")
+        return redirect(url_for("doctor_login"))
+
+    appt, redirect_resp = get_owned_appointment_or_redirect(appointment_id, doctor)
+    if redirect_resp:
+        return redirect_resp
+
+    appt.status = "Accepted"
+    db.session.commit()
+    flash("Appointment accepted.", "success")
+    return redirect(request.referrer or url_for("doctor_dashboard"))
+
+
+@app.route("/doctor/appointment/<int:appointment_id>/decline", methods=["POST"])
+def decline_appointment(appointment_id):
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login with an approved doctor account.", "danger")
+        return redirect(url_for("doctor_login"))
+
+    appt, redirect_resp = get_owned_appointment_or_redirect(appointment_id, doctor)
+    if redirect_resp:
+        return redirect_resp
+
+    appt.status = "Declined"
+    db.session.commit()
+    flash("Appointment declined.", "warning")
+    return redirect(request.referrer or url_for("doctor_dashboard"))
+
+
+@app.route("/doctor/appointment/<int:appointment_id>/complete", methods=["POST"])
+def complete_appointment(appointment_id):
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login with an approved doctor account.", "danger")
+        return redirect(url_for("doctor_login"))
+
+    appt, redirect_resp = get_owned_appointment_or_redirect(appointment_id, doctor)
+    if redirect_resp:
+        return redirect_resp
+
+    appt.status = "Completed"
+    db.session.commit()
+    flash("Appointment marked as completed.", "success")
+    return redirect(request.referrer or url_for("doctor_dashboard"))
+
+
+@app.route("/doctor/appointment/<int:appointment_id>/prescription", methods=["POST"])
+def add_appointment_prescription(appointment_id):
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login with an approved doctor account.", "danger")
+        return redirect(url_for("doctor_login"))
+
+    appt, redirect_resp = get_owned_appointment_or_redirect(appointment_id, doctor)
+    if redirect_resp:
+        return redirect_resp
+
+    prescription_text = request.form.get("prescription", "").strip()
+    medicine_name = request.form.get("medicine_name", "").strip()
+    dosage = request.form.get("dosage", "").strip()
+
+    if not prescription_text and not (medicine_name and dosage):
+        flash("Please enter prescription details or medicine name and dosage.", "warning")
+        return redirect(request.referrer or url_for("doctor_dashboard"))
+
+    if prescription_text:
+        appt.prescription = prescription_text
+    else:
+        appt.prescription = f"{medicine_name} - {dosage}"
+
+    if medicine_name and dosage:
+        rx = Prescription(
+            patient_name=appt.patient_name,
+            medicine_name=medicine_name,
+            dosage=dosage,
+            doctor_name=doctor.full_name,
+            status="Active"
+        )
+        db.session.add(rx)
+
+    db.session.commit()
+    flash("Prescription saved for the appointment.", "success")
+    return redirect(request.referrer or url_for("doctor_dashboard"))
 
 
 # REPORTS & LABORATORY
@@ -449,7 +684,9 @@ def book_appointment():
 def reports():
     if "patient_id" not in session:
         return redirect(url_for("patient_login"))
-    patient_reports = Report.query.filter_by(patient_id=session["patient_id"]).all()
+    patient_reports = Report.query.filter_by(
+        patient_id=session["patient_id"]
+    ).all()
     return render_template("reports.html", reports=patient_reports)
 
 
@@ -465,8 +702,14 @@ def patient_lab_reports():
         flash("Please login first.", "danger")
         return redirect(url_for("patient_login"))
     patient = Patient.query.get_or_404(session["patient_id"])
-    tests = LabTest.query.filter_by(patient_name=patient.full_name).all()
-    return render_template("patient_lab_reports.html", patient=patient, tests=tests)
+    tests = LabTest.query.filter_by(
+        patient_name=patient.full_name
+    ).all()
+    return render_template(
+        "patient_lab_reports.html",
+        patient=patient,
+        tests=tests
+    )
 
 
 @app.route("/update-lab-status/<int:id>/<status>")
@@ -475,8 +718,10 @@ def update_lab_status(id, status):
     test.status = status
     if status == "Completed":
         notification = Notification(
-            target_audience=test.patient_name, severity="Success",
-            message=f'Your "{test.test_name}" test has been completed.', is_active=True
+            target_audience=test.patient_name,
+            severity="Success",
+            message=f'Your "{test.test_name}" test has been completed.',
+            is_active=True
         )
         db.session.add(notification)
     db.session.commit()
@@ -484,7 +729,7 @@ def update_lab_status(id, status):
     return redirect(url_for("laboratory_dashboard"))
 
 
-@app.route("/health-recommendations")      
+@app.route("/health-recommendations")
 def health_recommendations():
     if "patient_id" not in session:
         return redirect(url_for("patient_login"))
@@ -504,8 +749,10 @@ def save_report():
     title = request.form.get("report_title") or request.form.get("title")
     details = request.form.get("report_details") or request.form.get("details")
     report = Report(
-        patient_id=session["patient_id"], report_title=title,
-        report_details=details, report_date=datetime.today().date()
+        patient_id=session["patient_id"],
+        report_title=title,
+        report_details=details,
+        report_date=datetime.today().date()
     )
     db.session.add(report)
     db.session.commit()
@@ -526,8 +773,12 @@ def complete_lab_report(id):
         test.completed_date = datetime.now().strftime("%d-%m-%Y")
 
         notification = Notification(
-            target_audience=test.patient_name, severity="Success",
-            message=f"Your {test.test_name} test has been completed. Click 'View Report' to see your laboratory report.",
+            target_audience=test.patient_name,
+            severity="Success",
+            message=(
+                f"Your {test.test_name} test has been completed. "
+                "Click 'View Report' to see your laboratory report."
+            ),
             is_active=True
         )
         db.session.add(notification)
@@ -560,15 +811,25 @@ def doctor_login():
         password = request.form.get("password")
         remember = request.form.get("remember")
 
-        user = User.query.filter(((User.username == login) | (User.email == login)) & (User.role == "doctor")).first()
+        user = User.query.filter(
+            ((User.username == login) | (User.email == login))
+            & (User.role == "doctor")
+        ).first()
 
         if user and user.password == password:
             if user.verification_status == "Pending":
-                flash("Your account is under admin verification. Please wait until it is approved.", "warning")
+                flash(
+                    "Your account is under admin verification. "
+                    "Please wait until it is approved.",
+                    "warning"
+                )
                 return redirect(url_for("doctor_login"))
 
             if user.verification_status == "Rejected":
-                flash(f"Your account has been rejected. {user.admin_remark or ''}", "danger")
+                flash(
+                    f"Your account has been rejected. {user.admin_remark or ''}",
+                    "danger"
+                )
                 return redirect(url_for("doctor_login"))
 
             session.permanent = True if remember else False
@@ -588,17 +849,34 @@ def doctor_login():
 
 @app.route("/doctor-dashboard")
 def doctor_dashboard():
-    if "role" not in session or session.get("role") != "doctor":
-        flash("Please login as doctor.", "danger")
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login with an approved doctor account.", "danger")
         return redirect(url_for("doctor_login"))
 
     today = datetime.today().date()
-    appointments_list = Appointment.query.all()
-    todays_count = Appointment.query.filter_by(appointment_date=today).count()
-    completed_visits = Appointment.query.filter_by(status="Completed").count()
-    pending_visits = Appointment.query.filter_by(status="Pending").count()
 
-    doctor = User.query.get(session["user_id"])
+    appointments_list = Appointment.query.filter_by(
+        doctor_id=doctor.id
+    ).order_by(
+        Appointment.appointment_date.asc(),
+        Appointment.id.desc()
+    ).all()
+
+    todays_count = Appointment.query.filter_by(
+        doctor_id=doctor.id,
+        appointment_date=today
+    ).count()
+
+    completed_visits = Appointment.query.filter_by(
+        doctor_id=doctor.id,
+        status="Completed"
+    ).count()
+
+    pending_visits = Appointment.query.filter_by(
+        doctor_id=doctor.id,
+        status="Pending"
+    ).count()
 
     return render_template(
         "doctor_dashboard.html",
@@ -805,228 +1083,11 @@ def edit_doctor_profile():
 
         db.session.commit()
         session["full_name"] = doctor.full_name
-
         flash("Profile updated successfully.", "success")
-        return redirect(url_for("doctor_profile"))
+        return redirect(url_for("doctor_dashboard"))
 
     return render_template("edit_doctor_profile.html", doctor=doctor)
 
 
-@app.route("/doctor-profile")
-def doctor_profile():
-    if "role" not in session or session["role"] != "doctor":
-        flash("Access denied.", "danger")
-        return redirect(url_for("home"))
-
-    doctor = User.query.get(session["user_id"])
-    return render_template("doctor_profile.html", doctor=doctor)
-
-
-# PASSWORD RECOVERY
-@app.route("/forgot-password", methods=["GET", "POST"])
-def forgot_password():
-    if request.method == "POST":
-        contact = request.form["contact"]
-        user = User.query.filter(((User.email == contact) | (User.username == contact)) & (User.role == "doctor")).first()
-        if user:
-            session["reset_user_id"] = user.id
-            return redirect(url_for("verify_otp"))
-        return "Doctor account not found"
-    return render_template("forgot-password.html")
-
-
-@app.route("/verify-otp", methods=["GET", "POST"])
-def verify_otp():
-    if request.method == "POST":
-        if request.form["otp"] == "123456":
-            return redirect(url_for("reset_password"))
-        return "Invalid OTP"
-    return render_template("verify_otp.html")
-
-
-@app.route("/reset-password", methods=["GET", "POST"])
-def reset_password():
-    if request.method == "POST":
-        if request.form["new_password"] != request.form["confirm_password"]:
-            return "Passwords do not match"
-        user = User.query.get(session.get("reset_user_id"))
-        user.password = request.form["new_password"]
-        db.session.commit()
-        return redirect(url_for("password_success"))
-    return render_template("reset_password.html")
-
-
-@app.route("/password-success")
-def password_success():
-    return render_template("password_success.html")
-
-
-# PHARMACY DASHBOARD
-@app.route("/pharmacy-dashboard")
-def pharmacy_dashboard():
-    medicines = Medicine.query.all()
-    return render_template("pharmacy_dashboard.html", medicines=medicines)
-
-
-@app.route("/add-medicine", methods=["GET", "POST"])
-def add_medicine():
-    if request.method == "POST":
-        medicine = Medicine(
-            name=request.form.get("name"), category=request.form.get("category"),
-            stock=request.form.get("stock"), status=request.form.get("status")
-        )
-        db.session.add(medicine)
-        db.session.commit()
-        flash("Medicine added successfully!", "success")
-        return redirect(url_for("pharmacy_dashboard"))
-    return render_template("add_medicine.html")
-
-
-@app.route("/edit-user/<int:user_id>", methods=["GET", "POST"])
-def edit_user(user_id):
-    user = User.query.get_or_404(user_id)
-
-    if request.method == "POST":
-        user.full_name = request.form["full_name"]
-        user.email = request.form["email"]
-        user.phone = request.form["phone"]
-
-        db.session.commit()
-        flash("User updated successfully.", "success")
-        return redirect(url_for("user_management"))
-
-    return render_template("edit_user.html", user=user)
-
-
-@app.route("/prescriptions", methods=["GET", "POST"])
-def prescriptions():
-    if "role" not in session or session.get("role") != "doctor":
-        flash("Please login as doctor.", "danger")
-        return redirect(url_for("doctor_login"))
-
-    if request.method == "POST":
-        new_prescription = Prescription(
-            patient_name=request.form.get("patient_name"),
-            medicine_name=request.form.get("medicine_name"),
-            dosage=request.form.get("dosage"),
-            doctor_name=request.form.get("doctor_name"),
-            status="Pending"
-        )
-        db.session.add(new_prescription)
-        db.session.commit()
-        flash("Prescription saved successfully.", "success")
-        return redirect(url_for("prescriptions"))
-
-    return render_template("prescriptions.html", prescriptions=Prescription.query.all(), doctor_name=session.get("username"))
-
-
-# PRESCRIPTION
-@app.route("/prescribe/<int:appointment_id>", methods=["POST"])
-def prescribe(appointment_id):
-    appointment = Appointment.query.get_or_404(appointment_id)
-    prescriptions_text = request.form.get("prescriptions")
-    medicine_name = request.form.get("medicine_name") or prescriptions_text
-
-    if prescriptions_text:
-        appointment.prescription = prescriptions_text
-        appointment.status = "Completed"
-        patient_name = appointment.patient_name
-
-        if not patient_name and appointment.patient_id:
-            p = db.session.get(Patient, appointment.patient_id)
-            if p:
-                patient_name = p.full_name
-
-        new_prescription = Prescription(
-            patient_name=patient_name or "Patient", medicine_name=medicine_name,
-            dosage=request.form.get("dosage", "As directed"),
-            doctor_name=session.get("username") or appointment.doctor_name or "Doctor",
-            status="Pending"
-        )
-        db.session.add(new_prescription)
-        db.session.commit()
-        flash("Prescription saved successfully.", "success")
-    return redirect(url_for("doctor_dashboard"))
-
-
-@app.route("/appointment-status/<int:appointment_id>/<status>", methods=["POST"])
-def update_appointment_status(appointment_id, status):
-    appointment = Appointment.query.get_or_404(appointment_id)
-    if status in ["Accepted", "Declined", "Completed", "Pending"]:
-        appointment.status = status
-        db.session.commit()
-        flash(f"Appointment marked as {status}.", "success")
-    return redirect(url_for("doctor_appointments_list"))
-
-
-# AMBULANCE DASHBOARD
-@app.route("/ambulance-dashboard", methods=["GET"])
-def ambulance_dashboard():
-    from models import AmbulanceBooking
-
-    ambulances = AmbulanceUnit.query.all()
-    ambulance_bookings = AmbulanceBooking.query.filter(
-        AmbulanceBooking.status.in_(["Pending", "Accepted", "On Mission"])
-    ).order_by(AmbulanceBooking.created_at.desc()).all()
-    
-    total_fleet = len(ambulances)
-    dispatch_count = AmbulanceUnit.query.filter_by(status="On Mission").count()
-    available_ambulances = AmbulanceUnit.query.filter_by(status="Available").count()
-    
-    return render_template(
-        "ambulance_dashboard.html",
-        ambulances=ambulances,
-        total_fleet=total_fleet,
-        dispatch_count=dispatch_count,
-        available_ambulances=available_ambulances,
-        ambulance_bookings=ambulance_bookings
-    )
-
-
-# DISPATCH AMBULANCE
-@app.route("/dispatch-ambulance", methods=["POST"])
-def dispatch_ambulance():
-    category = request.form.get("category")
-    location = request.form.get("location")
-    latitude = request.form.get("latitude")
-    longitude = request.form.get("longitude")
-
-    if not location:
-        flash("Please enter a valid pickup location.", "warning")
-        return redirect(url_for("ambulance_dashboard"))
-
-    available_unit = AmbulanceUnit.query.filter_by(status="Available").first()
-
-    if available_unit:
-        available_unit.status = "On Mission"
-        destination_info = f"{location} ({category})" if category else location
-        available_unit.current_destination = destination_info
-        
-        if latitude and longitude:
-            try:
-                available_unit.latitude = float(latitude)
-                available_unit.longitude = float(longitude)
-            except ValueError:
-                pass
-
-        db.session.commit()
-        flash(f"Unit {available_unit.vehicle_number} successfully dispatched to {location}!", "success")
-    else:
-        flash("Dispatch failed: No available ambulance units currently on standby.", "danger")
-
-    return redirect(url_for("ambulance_dashboard"))
-
-
-# HOSPITAL DASHBOARD
-@app.route("/hospital-dashboard")
-def hospital_dashboard():
-    if not session.get("logged_in") or session.get("role") != "admin":
-        flash("Access denied. Admin login required.", "danger")
-        return redirect(url_for("home"))
-    return render_template("system_nodes.html")
-
-
 if __name__ == "__main__":
     app.run(debug=True)
-
-

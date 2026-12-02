@@ -1,5 +1,5 @@
-﻿from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime, UTC
+﻿from datetime import datetime
+from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
@@ -124,11 +124,6 @@ class AmbulanceUnit(db.Model):
 
 
 # ============================================================
-# NOTIFICATION MODEL
-# ============================================================
-
-
-# ============================================================
 # AMBULANCE BOOKING MODEL
 # ============================================================
 
@@ -193,6 +188,11 @@ class AmbulanceBooking(db.Model):
         db.DateTime,
         default=datetime.utcnow
     )
+
+
+# ============================================================
+# NOTIFICATION MODEL
+# ============================================================
 
 class Notification(db.Model):
     __tablename__ = "notification"
@@ -432,11 +432,7 @@ class Patient(db.Model):
 
 
 # ============================================================
-# AMBULANCE BOOKING MODEL
-# ============================================================
-# Patient creates a booking.
-# The booking is linked to both the patient and ambulance.
-# Driver/ambulance dashboard can use this information.
+# REPORT MODEL
 # ============================================================
 
 class Report(db.Model):
@@ -540,6 +536,12 @@ class Appointment(db.Model):
         nullable=True
     )
 
+    doctor_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id"),
+        nullable=True
+    )
+
     patient_name = db.Column(
         db.String(100),
         nullable=False
@@ -577,6 +579,11 @@ class Appointment(db.Model):
 
     time = db.Column(
         db.String(50),
+        nullable=True
+    )
+
+    prescription = db.Column(
+        db.Text,
         nullable=True
     )
 
