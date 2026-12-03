@@ -788,7 +788,161 @@ def complete_lab_report(id):
     return render_template("complete_lab_report.html", test=test)
 
 
-# ADMIN & USER MANAGEMENT
+@app.route("/lab-request/<int:id>", methods=["GET", "POST"])
+def lab_request(id):
+    appt = Appointment.query.get_or_404(id)
+    if request.method == "POST":
+        test_name = request.form.get("test_name", "General Blood Panel").strip()
+        category = request.form.get("category", "Pathology").strip()
+        priority = request.form.get("priority", "Normal").strip()
+        notes = request.form.get("notes", appt.symptoms).strip()
+        lab_item = LabTest(
+            patient_name=appt.patient_name,
+            test_name=test_name,
+            category=category,
+            status="Pending",
+            date_requested=datetime.now().strftime("%d-%m-%Y"),
+            doctor_name=appt.doctor_name,
+            priority=priority,
+            notes=notes,
+            appointment_id=appt.id
+        )
+        db.session.add(lab_item)
+        db.session.commit()
+        flash("Lab test request created.", "success")
+        return redirect(url_for("doctor_dashboard"))
+    return render_template("lab_request.html", appointment=appt)
+
+
+# HOSPITAL, PHARMACY & ADMIN ROUTES
+@app.route("/hospital-dashboard")
+def hospital_dashboard():
+    wards = Ward.query.all()
+    total_beds = sum(w.total_beds for w in wards)
+    occupied_beds = sum(w.occupied_beds for w in wards)
+    bed_occupancy = round((occupied_beds / total_beds) * 100) if total_beds > 0 else 0
+
+    icu_ward = next(
+        (w for w in wards if "icu" in (w.type or "").lower() or "icu" in (w.name or "").lower()),
+        None
+    )
+    icu_capacity = (
+        round((icu_ward.occupied_beds / icu_ward.total_beds) * 100)
+        if icu_ward and icu_ward.total_beds > 0
+        else 0
+    )
+
+    doctors_on_duty = User.query.filter_by(
+        role="doctor",
+        verification_status="Approved",
+        status="Active"
+    ).count()
+
+    opd_queue = Appointment.query.filter_by(status="Pending").count()
+
+    services = [
+        {"name": "Outpatient Department (OPD)", "description": "General & specialist consultations", "status": "Active"},
+        {"name": "Diagnostic Laboratory", "description": "Pathology & sample testing", "status": "Active"},
+        {"name": "Emergency & Ambulance", "description": "24/7 dispatch & trauma response", "status": "Active"},
+    ]
+
+    return render_template(
+        "hospital_dashboard.html",
+        hospital_name="CareOrbit General Hospital",
+        bed_occupancy=bed_occupancy,
+        total_beds=total_beds,
+        occupied_beds=occupied_beds,
+        icu_capacity=icu_capacity,
+        icu_ward=icu_ward,
+        doctors_on_duty=doctors_on_duty,
+        opd_queue=opd_queue,
+        wards=wards,
+        services=services
+    )
+
+
+@app.route("/admin-wards")
+def admin_wards():
+    wards = Ward.query.all()
+    return render_template("admin_wards.html", wards=wards)
+
+
+@app.route("/add-ward", methods=["GET", "POST"])
+def add_ward():
+    if request.method == "POST":
+        ward = Ward(
+            hospital_name=request.form.get("hospital_name", "CareOrbit General Hospital"),
+            name=request.form.get("name", ""),
+            type=request.form.get("type", "General"),
+            total_beds=int(request.form.get("total_beds") or 0),
+            occupied_beds=int(request.form.get("occupied_beds") or 0)
+        )
+        db.session.add(ward)
+        db.session.commit()
+        flash("Ward added successfully.", "success")
+        return redirect(url_for("hospital_dashboard"))
+    return render_template("add_ward.html")
+
+
+@app.route("/pharmacy-dashboard")
+def pharmacy_dashboard():
+    medicines = Medicine.query.all()
+    prescriptions = Prescription.query.all()
+    return render_template(
+        "pharmacy_dashboard.html",
+        medicines=medicines,
+        prescriptions=prescriptions
+    )
+
+
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        login = request.form.get("login") or request.form.get("email")
+        password = request.form.get("password")
+        admin_user = User.query.filter(
+            ((User.username == login) | (User.email == login))
+            & (User.role == "admin")
+        ).first()
+        if admin_user and admin_user.password == password:
+            session["logged_in"] = True
+            session["user_id"] = admin_user.id
+            session["role"] = "admin"
+            session["full_name"] = admin_user.full_name
+            flash("Admin login successful.", "success")
+            return redirect(url_for("admin_dashboard"))
+        flash("Invalid admin credentials.", "danger")
+        return redirect(url_for("admin_login"))
+    return render_template("admin_login.html")
+
+
+@app.route("/admin-dashboard")
+def admin_dashboard():
+    users = User.query.all()
+    logs = AuditLog.query.order_by(AuditLog.timestamp.desc()).limit(20).all()
+    return render_template("admin_dashboard.html", users=users, logs=logs)
+
+
+@app.route("/admin-settings", methods=["GET", "POST"])
+def admin_settings():
+    if request.method == "POST":
+        flash("Settings saved.", "success")
+        return redirect(url_for("admin_settings"))
+    return render_template("admin_settings.html")
+
+
+@app.route("/system-nodes")
+def system_nodes():
+    analyzers = Analyzer.query.all()
+    return render_template("system_nodes.html", analyzers=analyzers)
+
+
+@app.route("/audit-logs")
+def audit_logs():
+    logs = AuditLog.query.order_by(AuditLog.timestamp.desc()).all()
+    return render_template("audit_logs.html", logs=logs)
+
+
 @app.route("/admin-register", methods=["GET", "POST"])
 def admin_register():
     if request.method == "POST":
@@ -801,6 +955,20 @@ def admin_register():
 def user_management():
     users = User.query.all()
     return render_template("user_management.html", users=users)
+
+
+@app.route("/edit-user/<int:user_id>", methods=["GET", "POST"])
+def edit_user(user_id):
+    user = User.query.get_or_404(user_id)
+    if request.method == "POST":
+        user.full_name = request.form.get("full_name", user.full_name)
+        user.email = request.form.get("email", user.email)
+        user.role = request.form.get("role", user.role)
+        user.status = request.form.get("status", user.status)
+        db.session.commit()
+        flash("User updated successfully.", "success")
+        return redirect(url_for("user_management"))
+    return render_template("edit_user.html", user=user)
 
 
 # DOCTOR LOGIN & DASHBOARD
@@ -887,6 +1055,31 @@ def doctor_dashboard():
         doctor_name=doctor.full_name,
         doctor=doctor
     )
+
+
+@app.route("/doctor-profile")
+def doctor_profile():
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login with an approved doctor account.", "danger")
+        return redirect(url_for("doctor_login"))
+    return render_template("doctor_profile.html", doctor=doctor)
+
+
+@app.route("/prescriptions")
+def prescriptions():
+    doctor = get_current_doctor()
+    if not doctor:
+        flash("Please login with an approved doctor account.", "danger")
+        return redirect(url_for("doctor_login"))
+    rx_list = Prescription.query.filter_by(doctor_name=doctor.full_name).all()
+    return render_template("prescriptions.html", prescriptions=rx_list, doctor=doctor)
+
+
+@app.route("/emergency-cases")
+def emergency_cases():
+    bookings = AmbulanceBooking.query.order_by(AmbulanceBooking.id.desc()).all()
+    return render_template("emergency_cases.html", bookings=bookings)
 
 
 # PATIENT RECORDS
