@@ -53,6 +53,18 @@ class User(db.Model):
 class Prescription(db.Model):
     id = db.Column(db.Integer, primary_key=True)
 
+    patient_id = db.Column(
+        db.Integer,
+        db.ForeignKey("patient.id"),
+        nullable=True
+    )
+
+    appointment_id = db.Column(
+        db.Integer,
+        db.ForeignKey("appointment.id"),
+        nullable=True
+    )
+
     patient_name = db.Column(
         db.String(150),
         nullable=False
@@ -77,7 +89,6 @@ class Prescription(db.Model):
         db.String(50),
         default="Pending"
     )
-
 
 # ============================================================
 # AMBULANCE UNIT MODEL
