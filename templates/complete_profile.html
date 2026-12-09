@@ -28,13 +28,13 @@
             border: none;
             box-shadow: 0px 18px 40px rgba(112, 144, 176, 0.12);
             padding: 40px;
-            max-width: 650px;
+            max-width: 720px;
             width: 100%;
         }
 
         .brand-header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 28px;
         }
 
         .brand-header h2 {
@@ -44,9 +44,28 @@
         }
 
         .brand-header p {
-            color: #a3edda;
             color: #707ebe;
             font-size: 0.95rem;
+        }
+
+        .section-box {
+            background-color: #fafbfe;
+            border: 1px solid #e9edf7;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .section-heading {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1b2559;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e5f2;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .form-label {
@@ -62,7 +81,7 @@
             padding: 12px 16px;
             font-size: 0.95rem;
             color: #2b3674;
-            background-color: #f8fafc;
+            background-color: #ffffff;
             transition: all 0.2s ease;
         }
 
@@ -74,14 +93,15 @@
         }
 
         .input-group-text {
-            background-color: #f8fafc;
+            background-color: #ffffff;
             border: 1px solid #e0e5f2;
             border-right: none;
             border-radius: 12px 0 0 12px;
             color: #4318ff;
         }
 
-        .input-group .form-control {
+        .input-group .form-control,
+        .input-group .form-select {
             border-left: none;
             border-radius: 0 12px 12px 0;
         }
@@ -96,7 +116,6 @@
             border: none;
             transition: all 0.3s ease;
             width: 100%;
-            margin-top: 10px;
         }
 
         .btn-careorbit:hover {
@@ -118,7 +137,7 @@
 <div class="profile-card">
     <div class="brand-header">
         <h2><i class="fa-solid fa-heart-pulse text-primary me-2"></i>CareOrbit</h2>
-        <p class="mb-0">Please complete your profile information to proceed.</p>
+        <p class="mb-0">Complete your personal and health information to continue.</p>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -133,72 +152,106 @@
     {% endwith %}
 
     <form action="{{ url_for('complete_profile') }}" method="POST">
-        <div class="row g-3">
-            <!-- Age Field -->
-            <div class="col-md-6">
-                <label for="age" class="form-label">Age</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-cake-candles"></i></span>
-                    <input type="number" class="form-control" id="age" name="age" min="1" max="120" placeholder="e.g. 28" value="{{ patient.age if patient.age is not none else '' }}" required>
+
+        <!-- SECTION 1: PERSONAL INFORMATION -->
+        <div class="section-box">
+            <div class="section-heading">
+                <i class="fa-solid fa-id-card text-primary"></i>
+                <span>Personal Information</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="full_name" class="form-label">Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" class="form-control" id="full_name" name="full_name" value="{{ patient.full_name or '' }}" required>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Gender Field -->
-            <div class="col-md-6">
-                <label for="gender" class="form-label">Gender</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-user"></i></span>
-                    <select class="form-select" id="gender" name="gender" required>
-                        <option value="" disabled {% if not patient.gender %}selected{% endif %}>Select Gender</option>
-                        <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
-                        <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
-                        <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
-                    </select>
+                <div class="col-md-6">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-mobile-screen"></i></span>
+                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="Enter your phone number" value="{{ patient.phone if patient.phone else '' }}">
+                    </div>
                 </div>
-            </div>
 
-            <!-- Blood Group Field -->
-            <div class="col-md-6">
-                <label for="blood_group" class="form-label">Blood Group</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-droplet"></i></span>
-                    <select class="form-select" id="blood_group" name="blood_group" required>
-                        <option value="" disabled {% if not patient.blood_group %}selected{% endif %}>Select Blood Group</option>
-                        <option value="A+" {% if patient.blood_group == 'A+' %}selected{% endif %}>A+</option>
-                        <option value="A-" {% if patient.blood_group == 'A-' %}selected{% endif %}>A-</option>
-                        <option value="B+" {% if patient.blood_group == 'B+' %}selected{% endif %}>B+</option>
-                        <option value="B-" {% if patient.blood_group == 'B-' %}selected{% endif %}>B-</option>
-                        <option value="AB+" {% if patient.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
-                        <option value="AB-" {% if patient.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
-                        <option value="O+" {% if patient.blood_group == 'O+' %}selected{% endif %}>O+</option>
-                        <option value="O-" {% if patient.blood_group == 'O-' %}selected{% endif %}>O-</option>
-                    </select>
+                <div class="col-md-6">
+                    <label for="age" class="form-label">Age</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-cake-candles"></i></span>
+                        <input type="number" class="form-control" id="age" name="age" min="1" max="130" placeholder="e.g. 28" value="{{ patient.age if patient.age is not none else '' }}" required>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Emergency Contact Field -->
-            <div class="col-md-6">
-                <label for="emergency_contact" class="form-label">Emergency Contact</label>
-                <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
-                    <input type="tel" class="form-control" id="emergency_contact" name="emergency_contact" placeholder="+1 234 567 8900" value="{{ patient.emergency_contact if patient.emergency_contact else '' }}" required>
+                <div class="col-md-6">
+                    <label for="gender" class="form-label">Gender</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-venus-mars"></i></span>
+                        <select class="form-select" id="gender" name="gender" required>
+                            <option value="" disabled {% if not patient.gender %}selected{% endif %}>Select Gender</option>
+                            <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                            <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                            <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Address Field -->
-            <div class="col-12">
-                <label for="address" class="form-label">Address</label>
-                <textarea class="form-control" id="address" name="address" rows="2" placeholder="Enter your full residential address" required>{{ patient.address if patient.address else '' }}</textarea>
-            </div>
-
-            <!-- Existing Medical History Field -->
-            <div class="col-12">
-                <label for="medical_history" class="form-label">Existing Medical History</label>
-                <textarea class="form-control" id="medical_history" name="medical_history" rows="3" placeholder="List any chronic conditions, allergies, or past surgeries (Write 'None' if applicable)" required>{{ patient.medical_history if patient.medical_history else '' }}</textarea>
+                <div class="col-12">
+                    <label for="address" class="form-label">Residential Address</label>
+                    <textarea class="form-control" id="address" name="address" rows="2" placeholder="Enter your full residential address" required>{{ patient.address if patient.address else '' }}</textarea>
+                </div>
             </div>
         </div>
 
-        <button type="submit" class="btn btn-careorbit mt-4">
+        <!-- SECTION 2: HEALTH INFORMATION -->
+        <div class="section-box">
+            <div class="section-heading">
+                <i class="fa-solid fa-notes-medical text-danger"></i>
+                <span>Health Information</span>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="blood_group" class="form-label">Blood Group</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-droplet"></i></span>
+                        <select class="form-select" id="blood_group" name="blood_group" required>
+                            <option value="" disabled {% if not patient.blood_group %}selected{% endif %}>Select Blood Group</option>
+                            <option value="A+" {% if patient.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                            <option value="A-" {% if patient.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                            <option value="B+" {% if patient.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                            <option value="B-" {% if patient.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                            <option value="AB+" {% if patient.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                            <option value="AB-" {% if patient.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                            <option value="O+" {% if patient.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                            <option value="O-" {% if patient.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="emergency_contact" class="form-label">Emergency Contact</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
+                        <input type="tel" class="form-control" id="emergency_contact" name="emergency_contact" placeholder="Emergency phone number" value="{{ patient.emergency_contact if patient.emergency_contact else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label for="existing_conditions" class="form-label">Existing Conditions</label>
+                    <textarea class="form-control" id="existing_conditions" name="existing_conditions" rows="2" placeholder="Mention ongoing conditions (e.g. Diabetes, Asthma, Hypertension, or 'None')">{{ patient.existing_conditions if patient.existing_conditions else '' }}</textarea>
+                </div>
+
+                <div class="col-12">
+                    <label for="medical_history" class="form-label">Medical History</label>
+                    <textarea class="form-control" id="medical_history" name="medical_history" rows="3" placeholder="List past surgeries, allergies, or medical history (Write 'None' if applicable)" required>{{ patient.medical_history if patient.medical_history else '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-careorbit">
             <i class="fa-solid fa-floppy-disk me-2"></i>Save Profile & Continue
         </button>
     </form>

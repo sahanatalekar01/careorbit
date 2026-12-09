@@ -14,11 +14,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-
-/* =========================================
-   CAREORBIT APPOINTMENT MANAGEMENT
-   ========================================= */
-
 :root {
     --primary: #1063e5;
     --primary-dark: #0d4bb3;
@@ -27,22 +22,9 @@
     --text: #172033;
     --muted: #6b7280;
     --border: #e6eaf0;
-
-    --success: #198754;
-    --success-light: #e9f7ef;
-
-    --danger: #dc3545;
-    --danger-light: #fff0f1;
-
-    --warning: #f59e0b;
 }
 
-
-/* =========================================
-   GLOBAL
-   ========================================= */
-
-* {
+*, *::before, *::after {
     box-sizing: border-box;
 }
 
@@ -87,649 +69,56 @@ a {
     padding: 48px 24px;
 }
 
-
-/* =========================================
-   SIDEBAR
-   ========================================= */
-
-.sidebar {
-    min-height: 100vh;
-
-    background: linear-gradient(
-        180deg,
-        var(--primary) 0%,
-        var(--primary-dark) 100%
-    );
-
-    color: white;
-
-    padding: 28px 18px !important;
-
-    box-shadow: 5px 0 20px rgba(0, 0, 0, 0.10);
+.doctor-preview {
+    background: #f8fbff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
 }
 
+.doctor-avatar {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+}
 
-/* CareOrbit Logo */
-
-.sidebar-brand {
-    font-size: 25px;
+.doctor-avatar-placeholder {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #e7f0ff;
+    color: var(--primary);
     font-weight: 700;
-
-    color: #ffffff;
-
-    letter-spacing: 0.3px;
-
-    margin-bottom: 28px !important;
-}
-
-.sidebar-brand i {
-    font-size: 24px;
-}
-
-
-/* Sidebar Navigation */
-
-.sidebar .nav {
-    padding: 0;
-    margin: 0;
-}
-
-.sidebar .nav-item {
-    list-style: none;
-    margin-bottom: 7px;
-}
-
-.sidebar .nav-link {
-    color: rgba(255, 255, 255, 0.88);
-
-    padding: 13px 16px;
-
-    border-radius: 11px;
-
-    font-size: 14px;
-    font-weight: 500;
-
-    display: flex;
+    font-size: 20px;
+    display: inline-flex;
     align-items: center;
-
-    transition: all 0.25s ease;
+    justify-content: center;
 }
 
-.sidebar .nav-link i {
-    width: 25px;
-
-    font-size: 16px;
-
-    margin-right: 7px;
-}
-
-.sidebar .nav-link:hover {
-    color: #ffffff;
-
-    background: rgba(255, 255, 255, 0.15);
-
-    transform: translateX(4px);
-}
-
-
-/* Active Sidebar Item */
-
-.sidebar .nav-link.active {
-    color: var(--primary);
-
-    background: #ffffff;
-
-    font-weight: 600;
-
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
-}
-
-
-/* =========================================
-   MAIN CONTENT
-   ========================================= */
-
-main {
-    min-height: 100vh;
-
-    background: var(--background);
-}
-
-
-/* =========================================
-   PAGE HEADER
-   ========================================= */
-
-main > div:first-child {
-    padding-top: 18px !important;
-
-    padding-bottom: 20px !important;
-
-    border-bottom: 1px solid var(--border) !important;
-}
-
-main h1 {
-    color: var(--text);
-
-    font-size: 27px;
-
-    font-weight: 700;
-
-    letter-spacing: -0.4px;
-}
-
-main > div:first-child p {
-    font-size: 13px;
-
-    color: var(--muted);
-
-    margin-top: 5px;
-}
-
-
-/* =========================================
-   METRIC CARDS
-   ========================================= */
-
-.metric-card {
-    border: none;
-
-    border-radius: 16px;
-
-    background: var(--white);
-
-    padding: 20px !important;
-
-    box-shadow: 0 7px 22px rgba(24, 39, 75, 0.06);
-
-    transition: all 0.25s ease;
-
-    position: relative;
-
-    overflow: hidden;
-}
-
-
-/* Small blue indicator */
-
-.metric-card::before {
-    content: "";
-
-    position: absolute;
-
-    left: 0;
-    top: 0;
-
-    width: 4px;
-    height: 100%;
-
-    background: var(--primary);
-}
-
-.metric-card:hover {
-    transform: translateY(-3px);
-
-    box-shadow: 0 12px 28px rgba(24, 39, 75, 0.10);
-}
-
-.metric-card span {
-    font-size: 12px;
-
-    color: var(--muted);
-}
-
-.metric-card h4 {
-    font-size: 17px;
-
-    font-weight: 700;
-
-    margin-top: 8px !important;
-}
-
-
-/* =========================================
-   APPOINTMENT CARD
-   ========================================= */
-
-.appointment-card {
-    border: none;
-
-    border-radius: 18px;
-
-    background: var(--white);
-
-    overflow: hidden;
-
-    box-shadow: 0 8px 25px rgba(24, 39, 75, 0.07);
-}
-
-
-/* Card Header */
-
-.appointment-card .card-header {
-    background: #ffffff;
-
-    border-bottom: 1px solid var(--border) !important;
-
-    padding: 20px 22px !important;
-}
-
-.appointment-card .card-header h5 {
-    color: var(--text);
-
-    font-size: 16px;
-
-    font-weight: 700;
-
-    margin: 0;
-}
-
-.appointment-card .card-header i {
-    color: var(--primary);
-}
-
-
-/* =========================================
-   TABLE
-   ========================================= */
-
-.appointment-card .table {
-    margin: 0;
-
-    width: 100%;
-}
-
-
-/* Table Header */
-
-.appointment-card .table thead {
+.table thead {
     background: #f8fafc;
 }
 
-.appointment-card .table thead th {
+.table thead th {
     color: #667085;
-
     font-size: 11px;
-
     font-weight: 600;
-
     text-transform: uppercase;
-
     letter-spacing: 0.5px;
-
-    padding: 15px 14px;
-
-    border: none;
-
+    padding: 14px;
     border-bottom: 1px solid var(--border);
-
     white-space: nowrap;
 }
 
-
-/* Table Body */
-
-.appointment-card .table tbody td {
-    padding: 17px 14px;
-
+.table tbody td {
+    padding: 15px 14px;
     font-size: 13px;
-
     color: #475467;
-
     border-bottom: 1px solid #edf0f4;
-
     vertical-align: middle;
 }
-
-
-/* Last row */
-
-.appointment-card .table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-
-/* Row Hover */
-
-.appointment-card .table tbody tr {
-    transition: all 0.2s ease;
-}
-
-.appointment-card .table tbody tr:hover {
-    background: #f8fbff;
-}
-
-
-/* =========================================
-   REQUESTED TIME
-   ========================================= */
-
-.appointment-card .table tbody td:first-child {
-    color: var(--primary);
-
-    font-weight: 600;
-
-    white-space: nowrap;
-}
-
-
-/* =========================================
-   PATIENT NAME
-   ========================================= */
-
-.appointment-card .table tbody td:nth-child(2) {
-    color: var(--text);
-
-    font-weight: 600;
-}
-
-
-/* =========================================
-   SYMPTOM SUMMARY
-   ========================================= */
-
-.appointment-card .table tbody td:nth-child(3) {
-    color: #667085;
-
-    max-width: 300px;
-
-    line-height: 1.5;
-}
-
-
-/* =========================================
-   STATUS
-   ========================================= */
-
-.appointment-card .table tbody td:nth-child(4) {
-    font-weight: 600;
-
-    white-space: nowrap;
-    color: #344054;
-}
-
-
-/* =========================================
-   DECISION COLUMN
-   ========================================= */
-
-.appointment-card .table tbody td:last-child {
-    text-align: right;
-
-    white-space: nowrap;
-}
-
-
-/* Keep Accept and Reject beside each other */
-
-.appointment-card td:last-child form {
-    display: inline-block !important;
-
-    margin: 0 3px !important;
-
-    vertical-align: middle;
-}
-
-
-/* =========================================
-   ACCEPT BUTTON
-   ========================================= */
-
-.appointment-card form[action*="Accepted"] .btn {
-    height: 34px;
-
-    min-width: 88px;
-
-    padding: 6px 12px;
-
-    border-radius: 8px;
-
-    background: var(--success);
-
-    border: 1px solid var(--success);
-
-    color: #ffffff;
-
-    font-family: 'Poppins', sans-serif;
-
-    font-size: 12px;
-
-    font-weight: 600;
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 5px;
-
-    box-shadow: none;
-
-    transition: all 0.2s ease;
-}
-
-
-/* Accept Hover */
-
-.appointment-card form[action*="Accepted"] .btn:hover {
-    background: #157347;
-
-    border-color: #157347;
-
-    color: #ffffff;
-
-    transform: translateY(-1px);
-
-    box-shadow: 0 4px 10px rgba(25, 135, 84, 0.20);
-}
-
-
-/* =========================================
-   REJECT BUTTON
-   ========================================= */
-
-.appointment-card form[action*="Declined"] .btn {
-    height: 34px;
-
-    min-width: 88px;
-
-    padding: 6px 12px;
-
-    border-radius: 8px;
-
-    background: var(--danger);
-
-    border: 1px solid var(--danger);
-
-    color: #ffffff;
-
-    font-family: 'Poppins', sans-serif;
-
-    font-size: 12px;
-
-    font-weight: 600;
-
-    display: inline-flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 5px;
-
-    box-shadow: none;
-
-    transition: all 0.2s ease;
-}
-
-
-/* Reject Hover */
-
-.appointment-card form[action*="Declined"] .btn:hover {
-    background: #bb2d3b;
-
-    border-color: #bb2d3b;
-
-    color: #ffffff;
-
-    transform: translateY(-1px);
-
-    box-shadow: 0 4px 10px rgba(220, 53, 69, 0.20);
-}
-
-
-/* =========================================
-   BUTTON ICONS
-   ========================================= */
-
-.appointment-card .btn i {
-    font-size: 11px;
-}
-
-
-/* =========================================
-   BUTTON CLICK
-   ========================================= */
-
-.appointment-card .btn:active {
-    transform: scale(0.96);
-}
-
-
-/* =========================================
-   EMPTY APPOINTMENT
-   ========================================= */
-
-.appointment-card .table tbody td[colspan] {
-    padding: 60px 20px !important;
-
-    text-align: center;
-
-    color: var(--muted);
-}
-
-.appointment-card .table tbody td[colspan] i {
-    opacity: 0.35;
-
-    margin-bottom: 15px;
-}
-
-.appointment-card .table tbody td[colspan] h5 {
-    color: var(--text);
-
-    font-weight: 600;
-}
-
-
-/* =========================================
-   SCROLLBAR
-   ========================================= */
-
-.table-responsive::-webkit-scrollbar {
-    height: 7px;
-}
-
-.table-responsive::-webkit-scrollbar-track {
-    background: #f1f3f6;
-}
-
-.table-responsive::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-
-    border-radius: 10px;
-}
-
-.table-responsive::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-}
-
-
-/* =========================================
-   RESPONSIVE - TABLET
-   ========================================= */
-
-@media (max-width: 992px) {
-
-    .sidebar {
-        min-height: auto;
-    }
-
-    main {
-        padding: 20px !important;
-    }
-
-    .appointment-card {
-        border-radius: 14px;
-    }
-
-}
-
-
-/* =========================================
-   RESPONSIVE - MOBILE
-   ========================================= */
-
-@media (max-width: 768px) {
-
-    main h1 {
-        font-size: 22px;
-    }
-
-    .metric-card {
-        margin-bottom: 5px;
-    }
-
-    .appointment-card .table thead th,
-    .appointment-card .table tbody td {
-        padding: 12px 10px;
-
-        font-size: 11px;
-    }
-
-    .appointment-card form[action*="Accepted"] .btn,
-    .appointment-card form[action*="Declined"] .btn {
-
-        min-width: 72px;
-
-        height: 32px;
-
-        padding: 5px 8px;
-
-        font-size: 10px;
-    }
-
-    .appointment-card .btn i {
-        font-size: 10px;
-    }
-
-}
-
-
-/* =========================================
-   SMALL MOBILE
-   ========================================= */
-
-@media (max-width: 576px) {
-
-    .sidebar {
-        padding: 20px 14px !important;
-    }
-
-    .sidebar-brand {
-        font-size: 22px;
-    }
-
-    .appointment-card .card-header {
-        padding: 16px !important;
-    }
-
-    .appointment-card .card-header h5 {
-        font-size: 14px;
-    }
-
-}
-
     </style>
 </head>
 
@@ -781,7 +170,13 @@ main > div:first-child p {
                     required>
                     <option value="" selected disabled>Choose an approved doctor...</option>
                     {% for doc in doctors %}
-                        <option value="{{ doc.id }}">
+                        <option
+                            value="{{ doc.id }}"
+                            data-name="{{ doc.full_name or '' }}"
+                            data-photo="{{ doc.profile_photo or '' }}"
+                            data-qualification="{{ doc.qualification or 'Not specified' }}"
+                            data-specialization="{{ doc.specialization or 'General' }}"
+                            data-experience="{{ doc.experience if doc.experience is not none else 'Not specified' }}">
                             Dr. {{ doc.full_name }}{% if doc.specialization %} ({{ doc.specialization }}){% endif %}
                         </option>
                     {% endfor %}
@@ -791,6 +186,25 @@ main > div:first-child p {
                         No approved and active doctors are available right now.
                     </div>
                 {% endif %}
+            </div>
+
+            <div id="doctorDetailsBox" class="doctor-preview mb-3 d-none">
+                <div class="d-flex align-items-center gap-3">
+                    <img id="docPhoto" src="" alt="Doctor photo" class="doctor-avatar d-none">
+                    <div id="docPhotoFallback" class="doctor-avatar-placeholder">DR</div>
+                    <div>
+                        <div class="fw-bold text-dark" id="docName"></div>
+                        <div class="small text-muted">
+                            <strong>Specialization:</strong> <span id="docSpec"></span>
+                        </div>
+                        <div class="small text-muted">
+                            <strong>Qualification:</strong> <span id="docQual"></span>
+                        </div>
+                        <div class="small text-muted">
+                            <strong>Experience:</strong> <span id="docExp"></span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="mb-3">
@@ -945,6 +359,52 @@ main > div:first-child p {
     {% endif %}
 
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const select = document.getElementById("doctor_id");
+    const box = document.getElementById("doctorDetailsBox");
+    const photo = document.getElementById("docPhoto");
+    const fallback = document.getElementById("docPhotoFallback");
+    const docName = document.getElementById("docName");
+    const docSpec = document.getElementById("docSpec");
+    const docQual = document.getElementById("docQual");
+    const docExp = document.getElementById("docExp");
+
+    if (!select) return;
+
+    select.addEventListener("change", function () {
+        const opt = select.options[select.selectedIndex];
+        if (!opt || !opt.value) {
+            box.classList.add("d-none");
+            return;
+        }
+
+        const name = opt.getAttribute("data-name") || "";
+        const spec = opt.getAttribute("data-specialization") || "General";
+        const qual = opt.getAttribute("data-qualification") || "Not specified";
+        const expRaw = opt.getAttribute("data-experience");
+        const photoUrl = opt.getAttribute("data-photo") || "";
+
+        docName.textContent = "Dr. " + name;
+        docSpec.textContent = spec;
+        docQual.textContent = qual;
+        docExp.textContent = expRaw && expRaw !== "Not specified" ? expRaw + " years" : "Not specified";
+
+        if (photoUrl) {
+            photo.src = photoUrl.startsWith("http") || photoUrl.startsWith("/") ? photoUrl : "/static/" + photoUrl;
+            photo.classList.remove("d-none");
+            fallback.classList.add("d-none");
+        } else {
+            photo.classList.add("d-none");
+            fallback.classList.remove("d-none");
+            fallback.textContent = name ? name.trim().charAt(0).toUpperCase() : "DR";
+        }
+
+        box.classList.remove("d-none");
+    });
+});
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
