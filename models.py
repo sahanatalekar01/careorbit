@@ -47,6 +47,39 @@ class User(db.Model):
 
 
 # ============================================================
+# HOSPITAL MODEL (Phase 2 - Hospital Membership)
+# ============================================================
+
+class Hospital(db.Model):
+    __tablename__ = "hospital"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(200), unique=True, nullable=False)
+    location = db.Column(db.String(255), nullable=True)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+# ============================================================
+# HOSPITAL MEMBERSHIP MODEL (Phase 2 - Hospital Membership)
+# ============================================================
+
+class HospitalMembership(db.Model):
+    __tablename__ = "hospital_membership"
+
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey("patient.id"), nullable=False)
+    hospital_id = db.Column(db.Integer, db.ForeignKey("hospital.id"), nullable=False)
+    status = db.Column(db.String(30), default="Pending", nullable=False)  # Pending | Approved | Rejected | Revoked
+    requested_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        db.UniqueConstraint("patient_id", "hospital_id", name="uq_patient_hospital_membership"),
+    )
+
+
+# ============================================================
 # PRESCRIPTION MODEL
 # ============================================================
 
@@ -62,6 +95,12 @@ class Prescription(db.Model):
     appointment_id = db.Column(
         db.Integer,
         db.ForeignKey("appointment.id"),
+        nullable=True
+    )
+
+    hospital_id = db.Column(
+        db.Integer,
+        db.ForeignKey("hospital.id"),
         nullable=True
     )
 
@@ -89,6 +128,7 @@ class Prescription(db.Model):
         db.String(50),
         default="Pending"
     )
+
 
 # ============================================================
 # AMBULANCE UNIT MODEL
@@ -458,6 +498,12 @@ class Report(db.Model):
         nullable=False
     )
 
+    hospital_id = db.Column(
+        db.Integer,
+        db.ForeignKey("hospital.id"),
+        nullable=True
+    )
+
     report_title = db.Column(
         db.String(200),
         nullable=False
@@ -550,6 +596,12 @@ class Appointment(db.Model):
     doctor_id = db.Column(
         db.Integer,
         db.ForeignKey("user.id"),
+        nullable=True
+    )
+
+    hospital_id = db.Column(
+        db.Integer,
+        db.ForeignKey("hospital.id"),
         nullable=True
     )
 

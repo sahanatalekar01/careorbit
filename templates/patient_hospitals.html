@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Membership - CareOrbit</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7fa;
+            color: #1f2937;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background-color: #0f4c81;
+            color: #ffffff;
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        .container {
+            max-width: 1080px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+        .header-card {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .header-card h1 {
+            margin: 0 0 6px 0;
+            font-size: 24px;
+            color: #0f4c81;
+        }
+        .header-card p {
+            margin: 0;
+            color: #4b5563;
+            font-size: 14px;
+        }
+        .active-hospital-box {
+            background-color: #ecfdf5;
+            border: 1px solid #10b981;
+            color: #065f46;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .no-active-box {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .flash-list {
+            margin-bottom: 18px;
+        }
+        .flash-msg {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            border: 1px solid transparent;
+        }
+        .flash-success {
+            background-color: #dcfce7;
+            border-color: #86efac;
+            color: #166534;
+        }
+        .flash-danger {
+            background-color: #fee2e2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+        .flash-warning {
+            background-color: #fef3c7;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+        .flash-info {
+            background-color: #e0f2fe;
+            border-color: #7dd3fc;
+            color: #075985;
+        }
+        .hospital-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 18px;
+        }
+        .hospital-card {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .hospital-card.is-selected {
+            border: 2px solid #0f4c81;
+        }
+        .hospital-name {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            color: #111827;
+        }
+        .hospital-meta {
+            margin: 0 0 12px 0;
+            font-size: 14px;
+            color: #4b5563;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-approved {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        .badge-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .badge-rejected, .badge-revoked {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .badge-none {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        .badge-active-hospital {
+            background-color: #0f4c81;
+            color: #ffffff;
+            margin-left: 6px;
+        }
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 9px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-request {
+            background-color: #0f4c81;
+            color: #ffffff;
+        }
+        .btn-request:hover {
+            background-color: #09365c;
+        }
+        .btn-switch {
+            background-color: #059669;
+            color: #ffffff;
+        }
+        .btn-switch:hover {
+            background-color: #047857;
+        }
+        .status-note {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .empty-state {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 32px;
+            text-align: center;
+            color: #4b5563;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">CareOrbit — Patient Portal</div>
+        <div class="nav-links">
+            <a href="{{ url_for('patient_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patient_hospitals') }}">Hospitals</a>
+            <a href="{{ url_for('appointment') }}">Appointments</a>
+            <a href="{{ url_for('patient_prescriptions') }}">Prescriptions</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('patient_profile') }}">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-card">
+            <div>
+                <h1>Hospital Discovery &amp; Membership</h1>
+                <p>Browse active hospitals, request membership, and switch between approved hospitals for your care records.</p>
+            </div>
+
+            {% if active_hospital %}
+                <div class="active-hospital-box">
+                    <strong>Active Hospital:</strong> {{ active_hospital.name }}
+                    {% if active_hospital.location %}
+                        ({{ active_hospital.location }})
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="no-active-box">
+                    <strong>No Active Hospital Selected</strong> — Request membership or wait for approval to switch hospitals.
+                </div>
+            {% endif %}
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for category, message in messages %}
+                        <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if hospitals %}
+            <div class="hospital-grid">
+                {% for hospital in hospitals %}
+                    {% set membership = membership_by_hospital.get(hospital.id) %}
+                    {% set status = membership.status if membership else None %}
+                    {% set is_current = active_hospital and active_hospital.id == hospital.id %}
+
+                    <div class="hospital-card {% if is_current %}is-selected{% endif %}">
+                        <div>
+                            <h2 class="hospital-name">
+                                {{ hospital.name }}
+                                {% if is_current %}
+                                    <span class="badge badge-active-hospital">Active</span>
+                                {% endif %}
+                            </h2>
+
+                            <p class="hospital-meta">
+                                <strong>Location:</strong> {{ hospital.location or "Location not specified" }}
+                            </p>
+
+                            <div>
+                                {% if status == "Approved" %}
+                                    <span class="badge badge-approved">Approved Member</span>
+                                {% elif status == "Pending" %}
+                                    <span class="badge badge-pending">Request Pending</span>
+                                {% elif status == "Rejected" %}
+                                    <span class="badge badge-rejected">Rejected</span>
+                                {% elif status == "Revoked" %}
+                                    <span class="badge badge-revoked">Access Revoked</span>
+                                {% else %}
+                                    <span class="badge badge-none">Not Requested</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="card-actions">
+                            {% if status == "Approved" %}
+                                {% if is_current %}
+                                    <span class="status-note">Currently viewing records for this hospital.</span>
+                                {% else %}
+                                    <form method="POST" action="{{ url_for('switch_active_hospital', hospital_id=hospital.id) }}">
+                                        <button type="submit" class="btn-switch">Switch Active Hospital</button>
+                                    </form>
+                                {% endif %}
+                            {% elif status == "Pending" %}
+                                <span class="status-note">Awaiting hospital approval.</span>
+                            {% elif status in ["Rejected", "Revoked"] %}
+                                <form method="POST" action="{{ url_for('request_hospital_membership', hospital_id=hospital.id) }}">
+                                    <button type="submit" class="btn-request">Request Again</button>
+                                </form>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('request_hospital_membership', hospital_id=hospital.id) }}">
+                                    <button type="submit" class="btn-request">Request Membership</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No active hospitals are currently registered in CareOrbit.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
