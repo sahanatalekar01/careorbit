@@ -562,12 +562,12 @@ Rejected Doctors
 
                     <td>
 
-                        <a href="{{ url_for('approve_doctor', doctor_id=doctor.id) }}"
+                        <a href="{{ url_for('admin_approve_doctor', doctor_id=doctor.id) }}"
                            class="btn btn-success btn-sm">
                             <i class="fa-solid fa-check"></i>
                         </a>
 
-                        <a href="{{ url_for('reject_doctor', doctor_id=doctor.id) }}"
+                        <a href="{{ url_for('admin_reject_doctor', doctor_id=doctor.id) }}"
                            class="btn btn-danger btn-sm">
                             <i class="fa-solid fa-xmark"></i>
                         </a>

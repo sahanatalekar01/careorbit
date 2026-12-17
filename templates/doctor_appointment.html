@@ -270,13 +270,13 @@ body{
             {% endif %}
         </td>
         <td class="text-end pe-4 action-forms">
-            <form action="{{ url_for('accept_appointment', appointment_id=appointment.id) }}" method="POST">
+            <form action="{{ url_for('doctor_accept_appointment', appointment_id=appointment.id) }}" method="POST">
                 <button type="submit" class="btn btn-sm btn-success">
                     <i class="fa-solid fa-circle-check"></i> Accept
                 </button>
             </form>
 
-            <form action="{{ url_for('decline_appointment', appointment_id=appointment.id) }}" method="POST">
+            <form action="{{ url_for('doctor_decline_appointment', appointment_id=appointment.id) }}" method="POST">
                 <button type="submit" class="btn btn-sm btn-danger">
                     <i class="fa-solid fa-circle-xmark"></i> Decline
                 </button>

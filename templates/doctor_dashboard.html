@@ -341,7 +341,7 @@ body{
                                         </a>
                                         {% endif %}
 
-                                        <form action="{{ url_for('accept_appointment', appointment_id=appointment.id) }}"
+                                        <form action="{{ url_for('doctor_accept_appointment', appointment_id=appointment.id) }}"
                                               method="POST"
                                               style="margin:0;">
                                             <button type="submit"
@@ -351,7 +351,7 @@ body{
                                             </button>
                                         </form>
 
-                                        <form action="{{ url_for('decline_appointment', appointment_id=appointment.id) }}"
+                                        <form action="{{ url_for('doctor_decline_appointment', appointment_id=appointment.id) }}"
                                               method="POST"
                                               style="margin:0;">
                                             <button type="submit"
